@@ -174,11 +174,30 @@ def test_local_markdown_links_resolve() -> None:
 
 
 def test_readme_states_the_dependency_relationship() -> None:
+    for name in ("README.md", "README-zh.md"):
+        text = (REPO_ROOT / name).read_text(encoding="utf-8")
+        assert STUDIO_WHEEL in text
+        assert ENGINE_WHEEL in text
     text = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
-    assert STUDIO_WHEEL in text
-    assert ENGINE_WHEEL in text
     assert ENGINE_URL in text
     assert DISTRIBUTION_REF.search(text)
+
+    # 版本号不能只在 pyproject 里升级：运行时 __version__、手册版本头与
+    # 双语文档必须同步，否则关于对话框会继续报告上一个版本。
+    init_text = (REPO_ROOT / "openreltime_studio" / "__init__.py").read_text(
+        encoding="utf-8"
+    )
+    assert re.search(
+        rf'^__version__\s*=\s*"{re.escape(STUDIO_VERSION)}"', init_text, re.M
+    ), f"openreltime_studio.__version__ must be {STUDIO_VERSION}"
+    for name, header in (
+        ("docs/usage-en.md", f"Version {STUDIO_VERSION}"),
+        ("docs/usage-zh.md", f"版本 {STUDIO_VERSION}"),
+    ):
+        manual = (REPO_ROOT / name).read_text(encoding="utf-8")
+        assert header in manual, f"{name} must carry the {STUDIO_VERSION} header"
+        assert f"Studio **v{STUDIO_VERSION}**" in manual
+        assert f"`openreltime` **v{ENGINE_VERSION}**" in manual
 
 
 #: The engine is publishable as `pip install openreltime[plot]`, but Studio is

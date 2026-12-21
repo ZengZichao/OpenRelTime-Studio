@@ -92,7 +92,7 @@ Qt 缺席时该夹具带着上面的理由跳过。
 
 ```bash
 python -m pip install -e ".[dev]"                 # pytest、ruff、mypy、覆盖率、defusedxml
-python -m pip install "openreltime[plot] @ git+https://github.com/ZengZichao/OpenRelTime.git@v0.1.1"
+python -m pip install "openreltime[plot]==0.1.2"
 QT_QPA_PLATFORM=offscreen python -m pytest -q     # 全部
 python -m pytest -q -rs                           # 再加每条跳过的具体原因
 python -m pytest -q -m "not requires_qt"          # 只跑不需要 GUI 绑定的

@@ -2,11 +2,11 @@
 
 **Language: English** · [简体中文](usage-zh.md)
 
-Version 0.1.2 · Requires Python ≥ 3.10 · Licence GPL-3.0-or-later
+Version 0.1.4 · Requires Python ≥ 3.10 · Licence GPL-3.0-or-later
 
-This manual describes **0.1.2**, the current release. The download links and
-pinned wheel URLs below name the matching release assets: Studio **v0.1.2** and
-engine `openreltime` **v0.1.1** (the engine version the 0.1.2 bundle embeds).
+This manual describes **0.1.4**, the current release. The download links and
+pinned wheel URLs below name the matching release assets: Studio **v0.1.4** and
+engine `openreltime` **v0.1.2** (the engine version the 0.1.4 bundle embeds).
 
 This guide covers installation, launching, the window layout, language and
 theme switching, the full analysis workflow, the results and export behaviour,
@@ -98,15 +98,15 @@ Linux, the Studio wheel plus the engine from PyPI, or the pinned wheels from
 both GitHub releases.
 
 **macOS, no Python required.** Download and unzip
-[`OpenRelTimeStudio-v0.1.3-macOS-arm64.zip`](https://github.com/ZengZichao/OpenRelTime-Studio/releases/tag/v0.1.3),
+[`OpenRelTimeStudio-v0.1.4-macOS-arm64.zip`](https://github.com/ZengZichao/OpenRelTime-Studio/releases/tag/v0.1.4),
 then drag `OpenRelTimeStudio.app` into **Applications**. The bundle is ad-hoc
 signed and not notarised, so the first launch may need right-click → **Open** to
 get past Gatekeeper.
 
 **Windows and Linux, no Python required.** The same release attaches
-`OpenRelTimeStudio-v0.1.3-Windows-x64.zip` (unzip, run
+`OpenRelTimeStudio-v0.1.4-Windows-x64.zip` (unzip, run
 `OpenRelTimeStudio\OpenRelTimeStudio.exe`) and
-`OpenRelTimeStudio-v0.1.3-Linux-x86_64.tar.gz` (extract, run
+`OpenRelTimeStudio-v0.1.4-Linux-x86_64.tar.gz` (extract, run
 `OpenRelTimeStudio/OpenRelTimeStudio` in a graphical session).
 
 **Any platform, from Python.** One command installs Studio together with the
@@ -116,7 +116,7 @@ PySide6) from PyPI as usual:
 ```bash
 pip install \
   "openreltime[plot]==0.1.2" \
-  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.3/openreltime_studio-0.1.3-py3-none-any.whl"
+  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.4/openreltime_studio-0.1.4-py3-none-any.whl"
 ```
 
 The package name is `OpenRelTime-Studio` and the importable module is
@@ -134,7 +134,7 @@ prefer `python -m pip` so the packages land in that environment:
 micromamba activate <your-env>       # or: conda activate <your-env>
 python -m pip install \
   "openreltime[plot]==0.1.2" \
-  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.3/openreltime_studio-0.1.3-py3-none-any.whl"
+  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.4/openreltime_studio-0.1.4-py3-none-any.whl"
 ```
 
 The `dev` extra (pytest, pytest-cov, ruff, mypy, defusedxml) adds nothing to the
@@ -149,7 +149,7 @@ python -c "import openreltime, openreltime_studio; print(openreltime.__version__
 > **Distribution.** The engine comes from PyPI, pinned at **0.1.2** above; its
 > GitHub release also attaches the identical wheel
 > (`openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.2/openreltime-0.1.2-py3-none-any.whl`).
-> Studio's wheel ships only from its GitHub release, pinned at **v0.1.3** — bump
+> Studio's wheel ships only from its GitHub release, pinned at **v0.1.4** — bump
 > the version here and in `pyproject.toml` together when you move to a newer
 > release, because analysis behaviour belongs to the engine. Either way the
 > requirement is unchanged: Studio needs the `openreltime` *distribution*, and

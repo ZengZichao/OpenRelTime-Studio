@@ -6,6 +6,19 @@
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，版本号遵循
 [语义化版本 Semantic Versioning](https://semver.org/spec/v2.0.0.html)。
 
+## 0.1.4 — 2026-12-21
+
+针对 0.1.3 发布的版本元数据与文档更正；无行为变更。
+
+### 修复
+
+- `openreltime_studio.__version__` 现在与 `pyproject.toml` 一致（0.1.4），
+  关于对话框与导出信息报告实际安装的发布版本。
+- 用户手册版本头、README 引用段、安全策略、引擎安装提示与测试文档中的版本
+  引用现在与 Studio 0.1.4、引擎 0.1.2 一致。文档卫生测试会把 `__version__`
+  与手册版本头同 `pyproject.toml` 和 `ENGINE_REF` 交叉核对；README 引用段
+  不再写死某个版本记录 DOI。
+
 ## 0.1.3 — 2026-12-21
 
 跨平台完善、PyPI 对齐与文档规范化；算法与数据格式均无改动。冻结应用包内嵌

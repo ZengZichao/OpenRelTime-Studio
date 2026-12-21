@@ -54,7 +54,7 @@ body:
     id: version
     attributes:
       label: Studio & engine version / 版本
-      description: e.g. Studio v0.1.2, openreltime v0.1.1 / 例如 Studio v0.1.2、openreltime v0.1.1
+      description: e.g. Studio v0.1.4, openreltime v0.1.2 / 例如 Studio v0.1.4、openreltime v0.1.2
     validations:
       required: true
   - type: textarea

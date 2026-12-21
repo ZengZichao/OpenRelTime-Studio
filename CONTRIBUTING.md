@@ -109,7 +109,11 @@ the measured counts):
 
 ## Release checklist (maintainer)
 
-1. Bump `version` in `pyproject.toml`.
+1. Bump `version` in `pyproject.toml`, `__version__` in
+   `openreltime_studio/__init__.py`, the manual version headers in
+   `docs/usage-en.md` / `docs/usage-zh.md`, and the release URLs in both
+   READMEs. `test_docs_hygiene.py` cross-checks all of these against
+   `pyproject.toml` and `ENGINE_REF`.
 2. Bump `CFBundleShortVersionString` in
    `openreltime_studio/resources/OpenRelTimeStudio.spec` to match. The release
    workflow stamps it from the tag by pattern, so a missed bump no longer breaks
@@ -127,8 +131,9 @@ the measured counts):
 6. Spot-check the attached assets (sdist/wheel and the three bundles), and
    confirm the wheel passes `openreltime-studio --self-check` in a clean venv.
 7. When Zenodo mints the version record for that tag, update `CITATION.cff`: set
-   `doi` to the **new version record's** DOI (it currently carries the v0.1.3
-   version record DOI) and set `date-released` to that record's publication date.
+   `doi` to the **new version record's** DOI (it currently carries the
+   previous release's version record DOI) and set `date-released` to that
+   record's publication date.
    Neither DOI is created from here; the record appears once the release exists.
 
 ## 简体中文
@@ -182,7 +187,10 @@ Studio 都是纯 Python，PySide6 发布 Windows 轮子，路径一律由 `pathl
 `CHANGELOG.md` 与 `CHANGELOG-zh.md`；PR 打向 `main`，CI 全绿后 squash
 合入，无需自行整理提交历史。
 
-**发版清单**：升 `pyproject.toml` 的 `version`；把 spec 里的
+**发版清单**：同时升级 `pyproject.toml` 的 `version`、`openreltime_studio/__init__.py`
+的 `__version__`、`docs/usage-en.md` / `docs/usage-zh.md` 的版本头以及两份 README
+的发布链接（`test_docs_hygiene.py` 会把这些值与 `pyproject.toml`、`ENGINE_REF`
+交叉核对）；把 spec 里的
 `CFBundleShortVersionString` 升到同一版本（release 工作流现在按模式匹配从标签改写
 它，漏升不再让构建失败，但在下一个标签之前，本地产物与手工构建的 `.app` 会报旧版）；
 更新两份 CHANGELOG；引擎发了新标签后，把 `release.yml` 的 `ENGINE_REF` 同步到该次要
@@ -191,6 +199,6 @@ Studio 都是纯 Python，PySide6 发布 Windows 轮子，路径一律由 `pathl
 macOS（Apple silicon）、Windows x64、Linux x86_64 三个平台的应用包并挂到同名
 Release；最后在干净虚拟环境里抽查这些资产（sdist/wheel 与三个应用包）并通过
 `openreltime-studio --self-check`。等 Zenodo 为该标签生成了版本记录，再更新
-`CITATION.cff`：把 `doi` 换成**新版本记录**的 DOI（现在写的是 v0.1.3 的版本记录
+`CITATION.cff`：把 `doi` 换成**新版本记录**的 DOI（现在写的是上一个发布的版本记录
 DOI），并把 `date-released` 对齐该记录的发布日期；两边
 的 DOI 都不是从本地生成的，记录要等 Release 真的存在才会出现。

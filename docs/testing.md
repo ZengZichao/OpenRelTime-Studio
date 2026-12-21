@@ -102,7 +102,7 @@ above when there is no Qt to create it from.
 
 ```bash
 python -m pip install -e ".[dev]"                 # pytest, ruff, mypy, coverage, defusedxml
-python -m pip install "openreltime[plot] @ git+https://github.com/ZengZichao/OpenRelTime.git@v0.1.1"
+python -m pip install "openreltime[plot]==0.1.2"
 QT_QPA_PLATFORM=offscreen python -m pytest -q     # everything
 python -m pytest -q -rs                           # ...and why each skip happened
 python -m pytest -q -m "not requires_qt"          # only tests that do not need the GUI binding

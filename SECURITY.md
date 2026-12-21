@@ -10,7 +10,7 @@ maintainer's discretion.
 
 | Version | Supported |
 | ------- | --------- |
-| latest tag on `main` (currently v0.1.2) | ✅ |
+| latest tag on `main` | ✅ |
 | earlier tags | ❌ |
 
 ## Reporting a vulnerability

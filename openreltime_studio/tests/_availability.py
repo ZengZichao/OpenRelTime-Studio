@@ -53,10 +53,7 @@ ENGINE_DIST = "openreltime"
 QT_INSTALL = 'python -m pip install "PySide6>=6.5"'
 
 #: 修复引擎缺失的方式：装发行版，或把源码检出的仓库根目录挂进 PYTHONPATH。
-ENGINE_INSTALL = (
-    "python -m pip install \"openreltime[plot] @ "
-    "git+https://github.com/ZengZichao/OpenRelTime.git@v0.1.1\""
-)
+ENGINE_INSTALL = 'python -m pip install "openreltime[plot]==0.1.2"'
 
 
 def _probe(module: str) -> Optional[str]:

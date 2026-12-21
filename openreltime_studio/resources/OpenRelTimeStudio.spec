@@ -150,7 +150,7 @@ if sys.platform == "darwin":
         bundle_identifier="org.openreltime.studio",
         info_plist={
             "CFBundleDisplayName": "OpenRelTime Studio",
-            "CFBundleShortVersionString": "0.1.3",
+            "CFBundleShortVersionString": "0.1.4",
             "CFBundleVersion": "1",
             "NSHighResolutionCapable": True,
             "LSMinimumSystemVersion": "11.0",

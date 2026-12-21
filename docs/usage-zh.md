@@ -2,10 +2,10 @@
 
 **语言：简体中文** · [English](usage-en.md)
 
-版本 0.1.2 · 环境：Python ≥ 3.10 · 许可：GPL-3.0-or-later
+版本 0.1.4 · 环境：Python ≥ 3.10 · 许可：GPL-3.0-or-later
 
-本手册对应当前发布的 **0.1.2** 版。下文下载链接与固定的 wheel URL 均指向对应的
-发布资产：Studio **v0.1.2**，引擎 `openreltime` **v0.1.1**（0.1.2 应用包内嵌的
+本手册对应当前发布的 **0.1.4** 版。下文下载链接与固定的 wheel URL 均指向对应的
+发布资产：Studio **v0.1.4**，引擎 `openreltime` **v0.1.2**（0.1.4 应用包内嵌的
 就是这一版引擎）。
 
 本手册覆盖安装、启动、窗口布局、语言与主题切换、完整分析流程、结果与导出
@@ -89,14 +89,14 @@ macOS / Windows / Linux 的预构建应用包、Studio 的 wheel 加 PyPI 上的
 两个 GitHub Release 上固定的 wheel。
 
 **macOS，无需 Python。** 下载并解压
-[`OpenRelTimeStudio-v0.1.3-macOS-arm64.zip`](https://github.com/ZengZichao/OpenRelTime-Studio/releases/tag/v0.1.3)，
+[`OpenRelTimeStudio-v0.1.4-macOS-arm64.zip`](https://github.com/ZengZichao/OpenRelTime-Studio/releases/tag/v0.1.4)，
 把 `OpenRelTimeStudio.app` 拖进「应用程序」即可。该包只做了本机 ad-hoc 签名、
 未经 Apple 公证，所以首次启动可能需要右键 →「打开」来越过 Gatekeeper。
 
 **Windows 与 Linux，无需 Python。** 同一个 Release 还附有
-`OpenRelTimeStudio-v0.1.3-Windows-x64.zip`（解压后运行
+`OpenRelTimeStudio-v0.1.4-Windows-x64.zip`（解压后运行
 `OpenRelTimeStudio\OpenRelTimeStudio.exe`）与
-`OpenRelTimeStudio-v0.1.3-Linux-x86_64.tar.gz`（解压后在图形会话中运行
+`OpenRelTimeStudio-v0.1.4-Linux-x86_64.tar.gz`（解压后在图形会话中运行
 `OpenRelTimeStudio/OpenRelTimeStudio`）。
 
 **任意平台，用 Python 安装。** 一条命令装好 Studio 与引擎；pip 会照常从 PyPI
@@ -105,7 +105,7 @@ macOS / Windows / Linux 的预构建应用包、Studio 的 wheel 加 PyPI 上的
 ```bash
 pip install \
   "openreltime[plot]==0.1.2" \
-  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.3/openreltime_studio-0.1.3-py3-none-any.whl"
+  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.4/openreltime_studio-0.1.4-py3-none-any.whl"
 ```
 
 发行包名为 `OpenRelTime-Studio`，导入名为 `openreltime_studio`。两个运行时依赖：
@@ -122,7 +122,7 @@ pip install \
 micromamba activate <你的环境>       # 或：conda activate <你的环境>
 python -m pip install \
   "openreltime[plot]==0.1.2" \
-  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.3/openreltime_studio-0.1.3-py3-none-any.whl"
+  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.4/openreltime_studio-0.1.4-py3-none-any.whl"
 ```
 
 `dev` extras（pytest、pytest-cov、ruff、mypy、defusedxml）不增加任何分析能力，只能从源码
@@ -136,7 +136,7 @@ python -c "import openreltime, openreltime_studio; print(openreltime.__version__
 
 > **分发方式。** 引擎来自 PyPI，上面固定为 **0.1.2**；其 GitHub Release 也附有
 > 同一个 wheel（`openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.2/openreltime-0.1.2-py3-none-any.whl`）。
-> Studio 的 wheel 只从 GitHub Release 发布，固定为 **v0.1.3**——升级时请把这里与
+> Studio 的 wheel 只从 GitHub Release 发布，固定为 **v0.1.4**——升级时请把这里与
 > `pyproject.toml` 的版本一起改，因为分析行为属于引擎。无论走哪条路径，依赖声明
 > 都一样：Studio 需要的是 `openreltime` 这个**发行版**，而不是引擎源码树的副本或
 > 路径。

@@ -42,15 +42,15 @@ API 计算，GUI 不重写任何算法，命令行走的也是同一份引擎代
 引擎 `openreltime` 已发布到 PyPI；Studio 自身尚未上包索引，请从其 Release 附带的
 文件安装。
 
-**macOS，无需 Python。** 从 [Release](https://github.com/ZengZichao/OpenRelTime-Studio/releases/tag/v0.1.3)
-下载并解压 `OpenRelTimeStudio-v0.1.3-macOS-arm64.zip`，把 `OpenRelTimeStudio.app`
+**macOS，无需 Python。** 从 [Release](https://github.com/ZengZichao/OpenRelTime-Studio/releases/tag/v0.1.4)
+下载并解压 `OpenRelTimeStudio-v0.1.4-macOS-arm64.zip`，把 `OpenRelTimeStudio.app`
 拖进「应用程序」即可。该包只做了本机 ad-hoc 签名、未经 Apple 公证，所以首次启动
 需要右键 →「打开」来绕过 Gatekeeper。
 
 **Windows 与 Linux，无需 Python。** 同一个 Release 还附有
-`OpenRelTimeStudio-v0.1.3-Windows-x64.zip`（解压后运行
+`OpenRelTimeStudio-v0.1.4-Windows-x64.zip`（解压后运行
 `OpenRelTimeStudio\OpenRelTimeStudio.exe`）与
-`OpenRelTimeStudio-v0.1.3-Linux-x86_64.tar.gz`（解压后在图形会话中运行
+`OpenRelTimeStudio-v0.1.4-Linux-x86_64.tar.gz`（解压后在图形会话中运行
 `OpenRelTimeStudio/OpenRelTimeStudio`）。
 
 **任意平台，用 Python 安装。** 一条命令装好 Studio 的 wheel 与引擎；`[plot]`
@@ -59,7 +59,7 @@ extra 带来 matplotlib，PySide6 随 Studio 一起装：
 ```bash
 pip install \
   "openreltime[plot]==0.1.2" \
-  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.3/openreltime_studio-0.1.3-py3-none-any.whl"
+  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.4/openreltime_studio-0.1.4-py3-none-any.whl"
 ```
 
 > **分发方式。** 引擎那一半也可以从固定的 Release wheel 安装：
@@ -174,13 +174,10 @@ OpenRelTime Studio 是一个**依赖** OpenRelTime 引擎的独立项目，引�
 
 以 GPL-3.0-or-later 发布，与引擎一致。见
 [`LICENSE`](LICENSE)、[`THIRD-PARTY-NOTICES-zh.md`](THIRD-PARTY-NOTICES-zh.md)
-（[English](THIRD-PARTY-NOTICES.md)）与 [`CITATION.cff`](CITATION.cff)。每个打了
-标签的发布都在 Zenodo 的 concept DOI
+（[English](THIRD-PARTY-NOTICES.md)）与 [`CITATION.cff`](CITATION.cff)。每个打了标签的发布都在 Zenodo 的 concept DOI
 [10.5281/zenodo.23053174](https://doi.org/10.5281/zenodo.23053174) 下存档；
-v0.1.2 的版本 DOI 是
-[10.5281/zenodo.23644085](https://doi.org/10.5281/zenodo.23644085)。
-`pyproject.toml` 与 `CITATION.cff` 的版本号是 **0.1.2**，`CITATION.cff` 写的
-就是这次发布对应的 Zenodo 版本记录 DOI。
+[`CITATION.cff`](CITATION.cff) 写的当前版本对应的版本记录 DOI，
+`pyproject.toml` 写的当前版本号。
 
 ## 作者
 

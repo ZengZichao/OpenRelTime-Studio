@@ -6,6 +6,22 @@ All notable changes to **OpenRelTime Studio** are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the versioning
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.1.4 — 2026-12-21
+
+Version-metadata and documentation corrections for the 0.1.3 release; no
+behaviour change.
+
+### Fixed
+
+- `openreltime_studio.__version__` now matches `pyproject.toml` (0.1.4), so the
+  About dialog and exporters report the release that is actually installed.
+- Version references in the user-guide headers, README citation paragraphs,
+  security policy, engine-install hints and test documentation now match Studio
+  0.1.4 and engine 0.1.2. The documentation-hygiene test cross-checks
+  `__version__` and the manual version headers against `pyproject.toml` and
+  `ENGINE_REF`, and the README citation paragraph no longer hard-codes a
+  version record DOI.
+
 ## 0.1.3 — 2026-12-21
 
 Cross-platform polish, PyPI alignment and documentation normalisation; no

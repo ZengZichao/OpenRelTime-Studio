@@ -44,16 +44,16 @@ what the command line runs.
 The engine `openreltime` is published on PyPI; Studio itself is not on a package
 index yet, so install Studio from the files attached to its release.
 
-**macOS, no Python required.** Download and unzip `OpenRelTimeStudio-v0.1.3-macOS-arm64.zip`
-from the [release](https://github.com/ZengZichao/OpenRelTime-Studio/releases/tag/v0.1.3),
+**macOS, no Python required.** Download and unzip `OpenRelTimeStudio-v0.1.4-macOS-arm64.zip`
+from the [release](https://github.com/ZengZichao/OpenRelTime-Studio/releases/tag/v0.1.4),
 then drag `OpenRelTimeStudio.app` into *Applications*. The bundle is ad-hoc
 signed and not notarised, so the first launch needs right-click → **Open** to
 get past Gatekeeper.
 
 **Windows and Linux, no Python required.** The same release attaches
-`OpenRelTimeStudio-v0.1.3-Windows-x64.zip` (unzip, run
+`OpenRelTimeStudio-v0.1.4-Windows-x64.zip` (unzip, run
 `OpenRelTimeStudio\OpenRelTimeStudio.exe`) and
-`OpenRelTimeStudio-v0.1.3-Linux-x86_64.tar.gz` (extract, run
+`OpenRelTimeStudio-v0.1.4-Linux-x86_64.tar.gz` (extract, run
 `OpenRelTimeStudio/OpenRelTimeStudio` in a graphical session).
 
 **Any platform, from Python.** One command installs Studio's wheel together with
@@ -62,7 +62,7 @@ the engine. `[plot]` is what brings in matplotlib; PySide6 comes with Studio:
 ```bash
 pip install \
   "openreltime[plot]==0.1.2" \
-  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.3/openreltime_studio-0.1.3-py3-none-any.whl"
+  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.4/openreltime_studio-0.1.4-py3-none-any.whl"
 ```
 
 > **Distribution.** The engine half also exists as a pinned release wheel:
@@ -198,11 +198,9 @@ Distributed under GPL-3.0-or-later, matching the engine. See
 [`LICENSE`](LICENSE), [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md)
 ([中文](THIRD-PARTY-NOTICES-zh.md)) and [`CITATION.cff`](CITATION.cff).
 Every tagged release is archived on Zenodo under the concept DOI
-[10.5281/zenodo.23053174](https://doi.org/10.5281/zenodo.23053174); the v0.1.2
-version record is
-[10.5281/zenodo.23644085](https://doi.org/10.5281/zenodo.23644085).
-`pyproject.toml` and `CITATION.cff` are at **0.1.2**, and `CITATION.cff`
-carries the DOI of that release's Zenodo version record.
+[10.5281/zenodo.23053174](https://doi.org/10.5281/zenodo.23053174);
+[`CITATION.cff`](CITATION.cff) carries the DOI of the current release's version
+record, and `pyproject.toml` carries its version.
 
 ## Authors
 
