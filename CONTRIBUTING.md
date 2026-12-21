@@ -127,7 +127,7 @@ the measured counts):
 6. Spot-check the attached assets (sdist/wheel and the three bundles), and
    confirm the wheel passes `openreltime-studio --self-check` in a clean venv.
 7. When Zenodo mints the version record for that tag, update `CITATION.cff`: set
-   `doi` to the **new version record's** DOI (it currently carries the v0.1.2
+   `doi` to the **new version record's** DOI (it currently carries the v0.1.3
    version record DOI) and set `date-released` to that record's publication date.
    Neither DOI is created from here; the record appears once the release exists.
 
@@ -191,6 +191,6 @@ Studio 都是纯 Python，PySide6 发布 Windows 轮子，路径一律由 `pathl
 macOS（Apple silicon）、Windows x64、Linux x86_64 三个平台的应用包并挂到同名
 Release；最后在干净虚拟环境里抽查这些资产（sdist/wheel 与三个应用包）并通过
 `openreltime-studio --self-check`。等 Zenodo 为该标签生成了版本记录，再更新
-`CITATION.cff`：把 `doi` 换成**新版本记录**的 DOI（现在写的是 v0.1.2 的版本记录
+`CITATION.cff`：把 `doi` 换成**新版本记录**的 DOI（现在写的是 v0.1.3 的版本记录
 DOI），并把 `date-released` 对齐该记录的发布日期；两边
 的 DOI 都不是从本地生成的，记录要等 Release 真的存在才会出现。
