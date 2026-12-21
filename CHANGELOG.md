@@ -6,17 +6,36 @@ All notable changes to **OpenRelTime Studio** are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the versioning
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.1.3 — 2026-12-21
+
+Cross-platform polish, PyPI alignment and documentation normalisation; no
+algorithm change and no data-format change. The frozen bundles embed engine
+`openreltime` v0.1.2.
+
+### Added
+
+- Prebuilt Windows (x64) and Linux (x86_64) standalone bundles alongside the
+  macOS (Apple silicon) `.app`; the PyInstaller spec now builds a plain
+  executable directory on non-macOS platforms and embeds `icon.ico` in the
+  Windows executable. CI builds and `--self-check`s a frozen bundle on all
+  three platforms.
+- The export step now also writes `run_reltime.cmd`, a native `cmd.exe`
+  replay script (`chcp 65001`, `cd /d "%~dp0"`, fail-fast per command)
+  equivalent to `run_reltime.sh`.
+- `Operating System :: POSIX :: Linux` classifier: macOS, Windows and Linux
+  are now all declared desktop targets.
 
 ### Changed
 
 - Documentation normalisation: install instructions now point at the current
-  release assets (Studio v0.1.2, engine v0.1.1); the platform section, the
-  contributor guide, the security policy and the user guide's developer notes
-  were brought in line with the measured 155-test suite and the completed
-  Windows CI row; the documentation index once again lists every root document;
-  both READMEs share the same badge row, platform row and documentation links;
-  and the sdist now includes `CONTRIBUTING.md` and `SECURITY.md`.
+  release assets (Studio v0.1.3, engine v0.1.2) and note that `openreltime` is
+  published on PyPI while Studio is still distributed only through GitHub
+  releases; the platform section, the contributor guide, the security policy
+  and the user guide's developer notes were brought in line with the measured
+  155-test suite and the completed Windows CI row; the documentation index
+  once again lists every root document; both READMEs share the same badge row,
+  platform row and documentation links; and the sdist now includes
+  `CONTRIBUTING.md` and `SECURITY.md`.
 
 ## 0.1.2 — 2026-10-25
 

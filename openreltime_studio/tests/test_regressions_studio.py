@@ -328,14 +328,13 @@ class TestCliScriptContract:
         assert stages.index("calibrate") < stages.index("ci")
 
     def test_script_is_self_locating_and_fails_fast(self):
-        script = adapter.build_cli_script(
-            [
-                adapter.build_cli_calibrate(
-                    "/abs/tree.nwk", "calibrations.tsv", None, "bounds", 1, None
-                ),
-                adapter.build_cli_ci(adapter.OUTPUT_PREFIX, 0.95, None),
-            ]
-        )
+        cmds = [
+            adapter.build_cli_calibrate(
+                "/abs/tree.nwk", "calibrations.tsv", None, "bounds", 1, None
+            ),
+            adapter.build_cli_ci(adapter.OUTPUT_PREFIX, 0.95, None),
+        ]
+        script = adapter.build_cli_script(cmds)
         lines = script.splitlines()
         assert lines[0] == "#!/usr/bin/env bash"
         assert "set -euo pipefail" in script
@@ -344,6 +343,23 @@ class TestCliScriptContract:
         # 前一步 calibrate 的 -o 必须就是 ci 的 -c，否则重放必失败
         steps = [shlex.split(ln) for ln in lines if ln.startswith("openreltime")]
         assert _flags(steps[0], "-o") == _flags(steps[1], "-c")
+
+        # Windows 批处理版与 bash 版逐条等价：自定位（%~dp0）、UTF-8 解析、
+        # fail-fast，且携带同一组命令、同样的 -o / -c 衔接。
+        batch = adapter.build_cli_batch(cmds)
+        blines = batch.splitlines()
+        assert blines[0] == "@echo off"
+        assert "chcp 65001 >nul" in blines
+        assert 'cd /d "%~dp0"' in blines
+        assert batch.count("if errorlevel 1 exit /b %errorlevel%") == len(cmds)
+        bsteps = [shlex.split(ln) for ln in blines if ln.startswith("openreltime")]
+        assert bsteps == steps
+        # 空命令被跳过，对应用户没跑过任何阶段时不会写出半截脚本
+        assert adapter.build_cli_script([]) == (
+            "#!/usr/bin/env bash\nset -euo pipefail\n"
+            'cd "$(dirname "$0")"\n\n'
+        )
+        assert "openreltime" not in adapter.build_cli_batch([])
 
     @pytest.mark.parametrize(
         "builder,args",
@@ -432,6 +448,7 @@ class TestCliScriptContract:
             assert f'"{key}"' in prov, f"provenance 未记录 {key}"
         script = _function_source("windows/main_window.py", "export_results")
         assert "adapter.build_cli_script" in script
+        assert "adapter.build_cli_batch" in script
         worker = _source("workers/analysis_workers.py")
         assert "provenance=self.provenance" in worker
 

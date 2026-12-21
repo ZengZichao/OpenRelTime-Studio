@@ -15,5 +15,5 @@
 - [ ] `python tools/check_i18n.py` 通过
 - [ ] `QT_QPA_PLATFORM=offscreen python -m pytest -q` 通过
 - [ ] 面向用户的变更已同步更新 `CHANGELOG.md` 与 `CHANGELOG-zh.md`
-- [ ] 未引入裸索引安装说明（两个发行版均未上包索引，见 test_docs_hygiene）
+- [ ] 未引入 Studio 的裸索引安装说明（引擎已在 PyPI，Studio 仍只在 Release，见 test_docs_hygiene）
 - [ ] 界面文案改动已同时更新 `locales/en/` 与 `locales/zh/`

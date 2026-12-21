@@ -15,11 +15,10 @@ python3 -m venv .venv
 source .venv/bin/activate
 
 python -m pip install --upgrade pip
-# The engine ships from its own repository; see
-# https://github.com/ZengZichao/OpenRelTime/releases for the current tag.
+# The engine is on PyPI; pin the release this checkout is tested against.
 # CI does not use this line: it installs the engine's `main` branch (see below),
-# so pinning the tag here only makes your local pair reproducible.
-python -m pip install "openreltime[plot] @ git+https://github.com/ZengZichao/OpenRelTime.git@v0.1.1"
+# so pinning the version here only makes your local pair reproducible.
+python -m pip install "openreltime[plot]==0.1.2"
 python -m pip install -e ".[dev]"
 ```
 
@@ -76,9 +75,9 @@ House rules the test suite enforces (see
 
 - Documentation may not reference the engine as a local path; it is always an
   installed distribution or a URL to its repository.
-- Neither distribution is on a package index, so docs must never tell users to
-  `pip install` Studio by bare index name — point at the release assets or a
-  source install instead.
+- Studio is not on a package index yet (the engine `openreltime` is, on PyPI),
+  so docs must never tell users to `pip install` Studio by bare index name —
+  point at the release assets or a source install instead.
 - Shipped Markdown and Python may not contain internal revision markers.
 - User-facing strings live in `openreltime_studio/locales/{en,zh}/`; the two
   catalogs must stay in lockstep (`tools/check_i18n.py`).
@@ -114,7 +113,7 @@ the measured counts):
 2. Bump `CFBundleShortVersionString` in
    `openreltime_studio/resources/OpenRelTimeStudio.spec` to match. The release
    workflow stamps it from the tag by pattern, so a missed bump no longer breaks
-   the build — but `--self-check` output and a locally built `.app` would report
+   the build — but `--self-check` output and a locally built bundle would report
    the previous version until the next tag.
 3. Update `CHANGELOG.md` and `CHANGELOG-zh.md` (move the "Unreleased" notes
    under the new version).
@@ -123,10 +122,10 @@ the measured counts):
    Leave `ENGINE_REF` in [ci.yml](.github/workflows/ci.yml) on the development
    branch — that is the point of that job.
 5. Tag `vX.Y.Z` on `main` and push the tag — the release workflow builds the
-   sdist/wheel and the macOS `.app` bundle, then attaches them to a release
-   named after the tag.
-6. Spot-check the attached assets, and confirm the wheel passes
-   `openreltime-studio --self-check` in a clean venv.
+   sdist/wheel and the frozen bundles for macOS (Apple silicon), Windows x64 and
+   Linux x86_64, then attaches them to a release named after the tag.
+6. Spot-check the attached assets (sdist/wheel and the three bundles), and
+   confirm the wheel passes `openreltime-studio --self-check` in a clean venv.
 7. When Zenodo mints the version record for that tag, update `CITATION.cff`: set
    `doi` to the **new version record's** DOI (it currently carries the v0.1.2
    version record DOI) and set `date-released` to that record's publication date.
@@ -136,8 +135,9 @@ the measured counts):
 
 欢迎参与贡献！本地搭建、必须通过的检查与发版流程如下。
 
-**开发环境**：克隆本仓库后建虚拟环境，先安装引擎发行版（当前 tag 见
-<https://github.com/ZengZichao/OpenRelTime/releases>），再
+**开发环境**：克隆本仓库后建虚拟环境，先安装引擎发行版（引擎已在 PyPI：
+`python -m pip install "openreltime[plot]==0.1.2"`；也可从
+<https://github.com/ZengZichao/OpenRelTime/releases> 装固定 wheel），再
 `python -m pip install -e ".[dev]"`。GUI 测试可无头运行：Linux 需要
 `libegl1 libgl1 libxkbcommon0`，并设 `QT_QPA_PLATFORM=offscreen`。
 
@@ -145,8 +145,9 @@ the measured counts):
 `ruff check . --select F,E9`、`python -m mypy openreltime_studio`、
 `python tools/check_i18n.py`、无头 `pytest`（带覆盖率）、`python -m build`
 加 `twine check`。测试套件还会守住几条"文档卫生"规则：不得把引擎写成
-本地路径；两个发行版都未上包索引，文档不得写裸索引安装命令；发布内容
-不得带内部改版标记；界面文案只放在 `locales/{en,zh}/` 且两份目录必须同步。
+本地路径；Studio 尚未上包索引（引擎 `openreltime` 已在 PyPI），文档不得写
+Studio 的裸索引安装命令；发布内容不得带内部改版标记；界面文案只放在
+`locales/{en,zh}/` 且两份目录必须同步。
 
 **测试相关规则**（各文件覆盖范围与实测用例数见 `docs/testing.md` /
 `docs/testing-zh.md`）：收集永远不依赖可选依赖——要标的是**用例**而不是
@@ -186,8 +187,9 @@ Studio 都是纯 Python，PySide6 发布 Windows 轮子，路径一律由 `pathl
 它，漏升不再让构建失败，但在下一个标签之前，本地产物与手工构建的 `.app` 会报旧版）；
 更新两份 CHANGELOG；引擎发了新标签后，把 `release.yml` 的 `ENGINE_REF` 同步到该次要
 内嵌的标签，而 `ci.yml` 的 `ENGINE_REF` 保持在开发分支上——那正是那个 job 的意义；
-在 `main` 上打 `vX.Y.Z` 并推送 tag，release 工作流会自动构建 sdist/wheel 与 macOS
-`.app` 包并挂到同名 Release；最后在干净虚拟环境里抽查资产并通过
+在 `main` 上打 `vX.Y.Z` 并推送 tag，release 工作流会自动构建 sdist/wheel 与
+macOS（Apple silicon）、Windows x64、Linux x86_64 三个平台的应用包并挂到同名
+Release；最后在干净虚拟环境里抽查这些资产（sdist/wheel 与三个应用包）并通过
 `openreltime-studio --self-check`。等 Zenodo 为该标签生成了版本记录，再更新
 `CITATION.cff`：把 `doi` 换成**新版本记录**的 DOI（现在写的是 v0.1.2 的版本记录
 DOI），并把 `date-released` 对齐该记录的发布日期；两边

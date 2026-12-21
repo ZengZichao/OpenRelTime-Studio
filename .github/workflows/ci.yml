@@ -79,11 +79,11 @@ jobs:
           sudo apt-get install -y --no-install-recommends libegl1 libgl1 libxkbcommon0
 
       - name: Install the OpenRelTime engine
-        # The engine is a separate repository and is distributed from source
-        # there, not from a package index, so it is installed from a git ref.
-        # For CI that ref is the engine's development branch (ENGINE_REF above),
-        # never a frozen release tag: the adapter has to break here rather than
-        # after a release.  `release.yml` pins a tag instead, because a published
+        # The engine is a separate repository: released versions live on PyPI,
+        # but CI installs it from a git ref instead.  For CI that ref is the
+        # engine's development branch (ENGINE_REF above), never a frozen
+        # release tag: the adapter has to break here rather than after a
+        # release.  `release.yml` pins a tag instead, because a published
         # bundle must embed one archivable engine.  Studio talks to the engine
         # through its public Python API only.
         run: |
@@ -162,6 +162,7 @@ jobs:
               ("openreltime_studio/locales/zh/*.json", "Chinese catalog"),
               ("openreltime_studio/resources/icons/*.svg", "SVG icon"),
               ("openreltime_studio/resources/*.spec", "PyInstaller spec"),
+              ("openreltime_studio/resources/icon.ico", "Windows icon"),
           ):
               import fnmatch
               assert any(fnmatch.fnmatch(n, pattern) for n in names), f"missing {label} in {wheel}"
@@ -169,6 +170,61 @@ jobs:
           PY
       - name: Check metadata
         # `python -m build` writes only the sdist and wheel here; the frozen
-        # macOS bundle is produced by PyInstaller and published as a Release
-        # asset, so it never shares this directory with them in CI.
+        # bundles are produced by PyInstaller in the `bundle` job and published
+        # as Release assets, so they never share this directory with them in CI.
         run: twine check dist/*.tar.gz dist/*.whl
+
+  bundle:
+    name: Bundle smoke (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install system libraries for Qt (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libegl1 libgl1 libxkbcommon0
+
+      - name: Install the engine, Studio and PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "openreltime[plot] @ git+https://github.com/ZengZichao/OpenRelTime.git@${{ env.ENGINE_REF }}"
+          python -m pip install -e .
+          python -m pip install pyinstaller
+
+      - name: Build the frozen bundle
+        run: pyinstaller openreltime_studio/resources/OpenRelTimeStudio.spec
+
+      - name: Smoke-check the frozen bundle (macOS/Linux)
+        if: runner.os != 'Windows'
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          if [ "${{ runner.os }}" = "macOS" ]; then
+            exe="dist/OpenRelTimeStudio.app/Contents/MacOS/OpenRelTimeStudio"
+          else
+            exe="dist/OpenRelTimeStudio/OpenRelTimeStudio"
+          fi
+          "$exe" --self-check
+
+      - name: Smoke-check the frozen bundle (Windows)
+        # The Windows executable is windowed (no console), so wait on the
+        # process and inspect its exit code instead of relying on stdout.
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "dist/OpenRelTimeStudio/OpenRelTimeStudio.exe" `
+               -ArgumentList "--self-check" -Wait -PassThru
+          if ($p.ExitCode -ne 0) {
+            throw "OpenRelTimeStudio.exe --self-check failed with exit code $($p.ExitCode)"
+          }

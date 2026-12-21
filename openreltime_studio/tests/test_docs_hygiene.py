@@ -38,22 +38,30 @@ DISTRIBUTION_REF = re.compile(
 #: when it explains that Studio depends on the engine.
 ENGINE_URL = "github.com/ZengZichao/OpenRelTime"
 
-#: Neither distribution is on a package index yet, so the README must install
-#: both wheels from the release instead of naming an index.  These are the two
-#: URLs it has to carry; a typo in either is an install failure for every user.
-#: The Studio URL follows the version declared in pyproject.toml, so a release
-#: bump cannot leave the README pointing at an older wheel.  The engine URL is
-#: the release pinned by the packaged bundle (keep in sync with ENGINE_REF in
-#: release.yml whenever the engine publishes a new tag).
+#: Studio is not on a package index yet (the engine is, on PyPI since 0.1.1),
+#: so the README must install Studio's wheel from the release instead of naming
+#: an index.  These are the two URLs it has to carry; a typo in either is an
+#: install failure for every user.
+#: The Studio URL follows the version declared in pyproject.toml, and the engine
+#: URL follows the tag pinned in release.yml (the engine the frozen bundle
+#: embeds), so a release bump cannot leave the README pointing at older wheels.
 _pyproject = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
 _version_match = re.search(
     r'^version\s*=\s*"([^"]+)"', _pyproject, flags=re.MULTILINE
 )
 assert _version_match is not None, "pyproject.toml must declare a version"
 STUDIO_VERSION = _version_match.group(1)
+_release_yml = (REPO_ROOT / ".github" / "workflows" / "release.yml").read_text(
+    encoding="utf-8"
+)
+_engine_match = re.search(
+    r"^\s*ENGINE_REF:\s*v?(\d[^\s#]*)", _release_yml, flags=re.MULTILINE
+)
+assert _engine_match is not None, "release.yml must declare ENGINE_REF"
+ENGINE_VERSION = _engine_match.group(1)
 ENGINE_WHEEL = (
-    "github.com/ZengZichao/OpenRelTime/releases/download/"
-    "v0.1.1/openreltime-0.1.1-py3-none-any.whl"
+    f"github.com/ZengZichao/OpenRelTime/releases/download/"
+    f"v{ENGINE_VERSION}/openreltime-{ENGINE_VERSION}-py3-none-any.whl"
 )
 STUDIO_WHEEL = (
     "github.com/ZengZichao/OpenRelTime-Studio/releases/download/"
@@ -173,13 +181,13 @@ def test_readme_states_the_dependency_relationship() -> None:
     assert DISTRIBUTION_REF.search(text)
 
 
-#: Neither project is on a package index, so a bare index install is a
-#: guaranteed failure that reads perfectly plausibly.  Guard every shipped
-#: Markdown and Python file against reintroducing one — module docstrings ship
-#: inside the wheel, so they are as user-facing as the manual.
+#: The engine is publishable as `pip install openreltime[plot]`, but Studio is
+#: not on a package index yet, so a bare Studio install is a guaranteed failure
+#: that reads perfectly plausibly.  Guard every shipped Markdown and Python file
+#: against reintroducing one — module docstrings ship inside the wheel, so they
+#: are as user-facing as the manual.
 INDEX_INSTALL = re.compile(
-    r"pip install[^\n]*?(?:\s|\")OpenRelTime-Studio(?:\[dev\])?(?:\"|\s|$)"
-    r"|pip install[^\n]*?\"openreltime==",
+    r"pip install[^\n]*?(?:\s|\")OpenRelTime-Studio(?:\[dev\])?(?:\"|\s|$)",
     re.IGNORECASE,
 )
 
@@ -195,8 +203,8 @@ def test_docs_do_not_name_an_index_that_has_no_release() -> None:
                     f"{path.relative_to(REPO_ROOT)}:{lineno}: {line.strip()[:70]}"
                 )
     assert not offenders, (
-        "no index release exists yet, so docs must install from the release "
-        "URLs or from source: \n" + "\n".join(offenders)
+        "Studio has no index release yet, so docs must install its wheel from "
+        "the release URLs or from source: \n" + "\n".join(offenders)
     )
 
 

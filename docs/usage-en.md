@@ -49,7 +49,7 @@ What Studio offers:
 | **CI** | Analytical confidence intervals for node ages, plotted as error bars |
 | **CorrTest** | Rate autocorrelation across the tree (CorrScore, P-value band, ρ_s and ρ_ad with decay) |
 | **ddBD** | Density-dependent birth–death diversification prior, plotted as a fitted density |
-| **Export** | CSV / NEXUS / JSON / PNG plus a replayable `run_reltime.sh` of equivalent CLI commands |
+| **Export** | CSV / NEXUS / JSON / PNG plus replayable `run_reltime.sh` and `run_reltime.cmd` scripts of the equivalent CLI commands |
 
 ### 1.1 The engine does every computation
 
@@ -72,10 +72,10 @@ Two consequences that matter to you:
   computed by a second implementation.
 * **The engine is an installed requirement, never a copy.** `openreltime` is a
   declared dependency in `pyproject.toml`, pulled in as an installed distribution
-  together with `openreltime[plot]` (matplotlib). Neither the engine nor Studio is
-  on a package index yet, so both come from the release assets or from a source
-  checkout — see §2. If the engine changes its public API, the adapter layer is
-  the single place that has to follow.
+  together with `openreltime[plot]` (matplotlib). The engine is on PyPI since
+  0.1.1; Studio is not on a package index yet, so Studio comes from its release
+  assets or from a source checkout — see §2. If the engine changes its public
+  API, the adapter layer is the single place that has to follow.
 
 Engine home page: <https://github.com/ZengZichao/OpenRelTime>.
 
@@ -92,23 +92,31 @@ Engine home page: <https://github.com/ZengZichao/OpenRelTime>.
 
 ### 2.1 From the release
 
-Neither Studio nor the engine is published to a package index yet, so there are
-two ways in: the frozen macOS bundle, or the two wheels.
+The engine `openreltime` is published on PyPI; Studio itself is not on a package
+index yet, so there are three ways in: a prebuilt bundle for macOS, Windows or
+Linux, the Studio wheel plus the engine from PyPI, or the pinned wheels from
+both GitHub releases.
 
 **macOS, no Python required.** Download and unzip
-[`OpenRelTimeStudio-v0.1.2-macOS-arm64.zip`](https://github.com/ZengZichao/OpenRelTime-Studio/releases/tag/v0.1.2),
+[`OpenRelTimeStudio-v0.1.3-macOS-arm64.zip`](https://github.com/ZengZichao/OpenRelTime-Studio/releases/tag/v0.1.3),
 then drag `OpenRelTimeStudio.app` into **Applications**. The bundle is ad-hoc
 signed and not notarised, so the first launch may need right-click → **Open** to
 get past Gatekeeper.
 
-**Any platform, from the wheels.** One command installs both; pip resolves their
-dependencies (numpy, scipy, pandas, click, matplotlib, PySide6) from the index as
-usual:
+**Windows and Linux, no Python required.** The same release attaches
+`OpenRelTimeStudio-v0.1.3-Windows-x64.zip` (unzip, run
+`OpenRelTimeStudio\OpenRelTimeStudio.exe`) and
+`OpenRelTimeStudio-v0.1.3-Linux-x86_64.tar.gz` (extract, run
+`OpenRelTimeStudio/OpenRelTimeStudio` in a graphical session).
+
+**Any platform, from Python.** One command installs Studio together with the
+engine; pip resolves their dependencies (numpy, scipy, pandas, click, matplotlib,
+PySide6) from PyPI as usual:
 
 ```bash
 pip install \
-  "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.1/openreltime-0.1.1-py3-none-any.whl" \
-  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.2/openreltime_studio-0.1.2-py3-none-any.whl"
+  "openreltime[plot]==0.1.2" \
+  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.3/openreltime_studio-0.1.3-py3-none-any.whl"
 ```
 
 The package name is `OpenRelTime-Studio` and the importable module is
@@ -125,8 +133,8 @@ prefer `python -m pip` so the packages land in that environment:
 ```bash
 micromamba activate <your-env>       # or: conda activate <your-env>
 python -m pip install \
-  "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.1/openreltime-0.1.1-py3-none-any.whl" \
-  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.2/openreltime_studio-0.1.2-py3-none-any.whl"
+  "openreltime[plot]==0.1.2" \
+  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.3/openreltime_studio-0.1.3-py3-none-any.whl"
 ```
 
 The `dev` extra (pytest, pytest-cov, ruff, mypy, defusedxml) adds nothing to the
@@ -138,26 +146,28 @@ Check what got installed:
 python -c "import openreltime, openreltime_studio; print(openreltime.__version__)"
 ```
 
-> **Distribution.** Both wheel URLs pin a version: the engine at **v0.1.1** and
-> Studio at **v0.1.2**; bump the two together when you move to a newer release,
-> because analysis behaviour belongs to the engine. An index release will be
-> announced here once one exists. Either way the requirement is unchanged:
-> Studio needs the `openreltime` *distribution*, and never a copy of, or a path
-> into, the engine's source tree.
+> **Distribution.** The engine comes from PyPI, pinned at **0.1.2** above; its
+> GitHub release also attaches the identical wheel
+> (`openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.2/openreltime-0.1.2-py3-none-any.whl`).
+> Studio's wheel ships only from its GitHub release, pinned at **v0.1.3** — bump
+> the version here and in `pyproject.toml` together when you move to a newer
+> release, because analysis behaviour belongs to the engine. Either way the
+> requirement is unchanged: Studio needs the `openreltime` *distribution*, and
+> never a copy of, or a path into, the engine's source tree.
 
 ### 2.2 Pinning the engine version
 
 Analysis behaviour is the engine's, so a study that must stay reproducible has
-to record which engine produced it. The release URLs pin it for you: both install
-forms above name the engine at `v0.1.1` explicitly, so repeating them rebuilds
-the same pair.
+to record which engine produced it. Both forms above name the engine at `0.1.2`
+explicitly, so repeating them rebuilds the same pair. (The engine's GitHub
+release wheel pins the same engine independently of PyPI:
+`openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.2/openreltime-0.1.2-py3-none-any.whl`.)
 
-To move an existing install to a newer engine, point the same argument at the
-newer release and let pip upgrade in place:
+To move an existing install to a different engine version, change the version
+specifier and let pip upgrade in place:
 
 ```bash
-python -m pip install --upgrade \
-  "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.1/openreltime-0.1.1-py3-none-any.whl"
+python -m pip install --upgrade "openreltime[plot]==0.1.2"
 ```
 
 Record the two versions alongside the results; `docs/usage-en.md` §7 describes
@@ -170,21 +180,22 @@ Exactly as declared in `pyproject.toml`:
 | Item | Declaration |
 | --- | --- |
 | Python | `requires-python = ">=3.10"`; classifiers list 3.10, 3.11, 3.12, 3.13 |
-| Desktop platforms | classifiers `Environment :: MacOS X` and `Environment :: Win32 (MS Windows)` |
+| Desktop platforms | classifiers `Environment :: MacOS X`, `Environment :: Win32 (MS Windows)` and `Operating System :: POSIX :: Linux` |
 | Development status | `Development Status :: 4 - Beta` |
 | Licence | `GPL-3.0-or-later` |
 
-**macOS and Windows are the declared desktop targets.** Studio itself contains
-no compiled extension code and installs as a pure-Python wheel
-(`py3-none-any`), so the same wheel installs on Linux as well; no Linux platform
-classifier is declared, and the prebuilt `.app` bundle targets Apple-silicon
-macOS only. The CI workflow exercises all three platforms: it runs the headless
-test suite on `ubuntu-latest` and `macos-latest` across Python 3.10–3.13, and on
-`windows-latest` across Python 3.13 (Qt's `offscreen` platform plugin and the 53
-`requires_qt` tests included). On Linux the headless run needs the system
-libraries `libegl1`, `libgl1` and `libxkbcommon0`; the canvas CJK font fallback
-list covers a Linux font as well. The download time of an install is dominated
-by the PySide6 wheel it pulls in, not by Studio.
+**macOS, Windows and Linux are the declared desktop targets.** Studio itself
+contains no compiled extension code and installs as a pure-Python wheel
+(`py3-none-any`), so the same wheel installs on every platform with Python
+3.10–3.13. Every release also attaches prebuilt bundles: Apple-silicon macOS
+(`.app`, macOS 11+), Windows x64 and Linux x86_64. The CI workflow exercises
+all three platforms: it runs the headless test suite on `ubuntu-latest` and
+`macos-latest` across Python 3.10–3.13, and on `windows-latest` across Python
+3.13 (Qt's `offscreen` platform plugin and the 53 `requires_qt` tests
+included). On Linux the headless run needs the system libraries `libegl1`,
+`libgl1` and `libxkbcommon0`; the canvas CJK font fallback list covers a Linux
+font as well. The download time of an install is dominated by the PySide6 wheel
+it pulls in, not by Studio.
 
 ### 2.3.1 Verifying a build
 
@@ -197,25 +208,26 @@ openreltime-studio --self-check
 It confirms the English and Chinese catalogs, the bundled example files and both
 icon variants all resolve **inside the installed package**, and exits non-zero
 with a `FAIL <what>` line for anything missing — the quickest way to tell whether
-a `.app` was packaged with its resources.
+a `.app` (or a Windows/Linux bundle) was packaged with its resources.
 
 ### 2.4 Installing from source
 
-A checkout still needs the engine as an installed distribution, and until an
-index release exists that means the release wheel:
+A checkout still needs the engine as an installed distribution; install it from
+PyPI (or from its release wheel) first:
 
 ```bash
 git clone https://github.com/ZengZichao/OpenRelTime-Studio.git
 cd OpenRelTime-Studio
-python -m pip install "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.1/openreltime-0.1.1-py3-none-any.whl"
+python -m pip install "openreltime[plot]==0.1.2"
 python -m pip install -e ".[dev]"
 ```
 
 ### 2.5 Building a standalone app (optional)
 
-A prebuilt bundle is attached to every release (§2.1). To make your own — a
-double-clickable macOS application with no Python install needed for the end
-user — build it with the PyInstaller spec shipped in the package:
+A prebuilt bundle is attached to every release for macOS, Windows and Linux
+(§2.1). To make your own — a double-clickable application with no Python
+install needed for the end user — build it with the PyInstaller spec shipped in
+the package:
 
 ```bash
 python -m pip install -e .
@@ -223,14 +235,17 @@ python -m pip install pyinstaller
 pyinstaller openreltime_studio/resources/OpenRelTimeStudio.spec
 ```
 
-This produces `dist/OpenRelTimeStudio.app`; `dist/` is build output and is not
-committed, the bundle is published as a release attachment. The spec bundles the
-bilingual message catalogs, the SVG icon and the built-in example
+On macOS this produces `dist/OpenRelTimeStudio.app`; on Windows and Linux it
+produces `dist/OpenRelTimeStudio/`, a directory holding the executable and its
+libraries. `dist/` is build output and is not committed; each bundle is
+published as a release attachment. The spec bundles the bilingual message
+catalogs, the SVG icon and the built-in example
 (`openreltime_studio/examples/`: `example_tree.nwk`, `example_calibrations.tsv`
 and its `README.md`) — all three are read at run time from inside the package —
-forces `console=False`, and sets the bundle identifier
-`org.openreltime.studio`. Because the example ships with the bundle,
-**File ▸ Open Bundled Example…** works in the frozen `.app` just as it does in a
+forces `console=False`, and on macOS sets the bundle identifier
+`org.openreltime.studio` (plus `icon.icns`, with `icon.ico` used for the
+Windows executable). Because the example ships with the bundle,
+**File ▸ Open Bundled Example…** works in the frozen app just as it does in a
 source install (§3.4).
 
 ---
@@ -534,14 +549,15 @@ title bar, the task bar and the macOS Dock. If `QtSvg` is unavailable a
 `QPainter` routine paints the same geometry from vector coordinates, so the icon
 is never a blurry bitmap blown up from one size.
 
-The `.png` and `.icns` files next to it are **derived artifacts** for packagers
-and installers; regenerate them after editing the SVG with
+The `.png`, `.icns` and `.ico` files next to it are **derived artifacts** for
+packagers and installers; regenerate them after editing the SVG with
 
 ```bash
 python openreltime_studio/resources/make_icon.py
 ```
 
-(`icon.icns` is produced on macOS only, using the system `sips` / `iconutil`.)
+(`icon.icns` is produced on macOS only, using the system `sips` / `iconutil`;
+`icon.ico`, the multi-size Windows executable icon, is produced everywhere.)
 
 ---
 
@@ -966,8 +982,8 @@ menu item — all call the same routine. With no result at all it refuses with
    pipeline has no calibrate step, the dialog says so instead of writing an
    orphan file: "Calibration points exist only in the interface (the equivalent
    script has no calibrate step), so calibrations.tsv was not written".
-6. `run_reltime.sh` is written when equivalent commands exist, and made
-   executable.
+6. `run_reltime.sh` (POSIX) and `run_reltime.cmd` (Windows) are written when
+   equivalent commands exist; the shell script is made executable.
 
 Finally an **Export complete** dialog lists every file written, plus notes,
 and the status bar reports *Exported to {directory}*. If the engine refused to
@@ -1006,10 +1022,12 @@ The rules the panel follows, all in service of replayability:
 * `--n-effective` appears only for the `effective` method and `--seed` only
   when you fixed a seed;
 * `run_reltime.sh` starts with `set -euo pipefail` and `cd "$(dirname "$0")"`,
-  because both `calibrations.tsv` and the `openreltime_result` prefix are
-  relative to the script's own directory — run it from anywhere, it still
-  finds its inputs. If nothing is exportable, the note reads "No equivalent CLI
-  commands to export, so run_reltime.sh was not written".
+  and `run_reltime.cmd` with `chcp 65001`, `cd /d "%~dp0"` and a per-command
+  `errorlevel` guard, because both `calibrations.tsv` and the
+  `openreltime_result` prefix are relative to the script's own directory — run
+  either from anywhere and it still finds its inputs. If nothing is exportable,
+  the note reads "No equivalent CLI commands to export, so no replay script was
+  written".
 
 Because every one of these commands goes to the same engine API the GUI calls,
 the exported numbers and the replayed numbers agree by construction.
@@ -1090,7 +1108,7 @@ the worst case is a wasted wait.
 | **▶  Run confidence intervals** is greyed | No calibrated result: finish §6.5 first. |
 | My calibration points disappeared | Loading a different tree invalidates them — their node ids belong to the previous topology. Export them to `calibrations.tsv`, or keep the TSV you loaded, and reload. |
 | Exported PNG does not match the tree I expected | The PNG follows the **active tab**: RRF and Calibration tabs save `timetree.png`, so with the CI tab active you get `ci.png`. Select the tab whose view you want, then export. |
-| No `run_reltime.sh` in the export | No equivalent command had been recorded yet — the script is written only when at least one stage has run. The Export complete dialog states this: "No equivalent CLI commands to export, so run_reltime.sh was not written" |
+| No `run_reltime.sh` / `run_reltime.cmd` in the export | No equivalent command had been recorded yet — the scripts are written only when at least one stage has run. The Export complete dialog states this: "No equivalent CLI commands to export, so no replay script was written" |
 | **Copy CLI commands** does nothing | The panel still shows the `# Equivalent CLI commands appear here once you run an analysis` placeholder. |
 | Numbers changed after I re-ran RRF | Expected: re-running RRF invalidates the calibration, CI, CorrTest and ddBD results derived from the previous run. |
 
@@ -1366,10 +1384,10 @@ path.
 ### 10.7 Packaging
 
 `[tool.setuptools.package-data]` ships the JSON catalogs (both languages), the
-SVG icons, the generated `.png` / `.icns`, and the `.spec`; `MANIFEST.in` adds
+SVG icons, the generated `.png` / `.icns` / `.ico`, and the `.spec`; `MANIFEST.in` adds
 the docs, tools, tests-supporting example data and the legal files to the
 sdist. The PyInstaller spec keeps the catalogs and icon in the bundle at the
 same relative locations the code expects, lists the engine and Studio submodules
 as hidden imports, excludes `tkinter` / PyQt / notebook stacks, and builds a
-windowed (no console) `.app`. After editing the SVG, regenerate the bitmaps
-(§5.5).
+windowed (no console) app bundle — `.app` on macOS, an executable folder on
+Windows and Linux. After editing the SVG, regenerate the bitmaps (§5.5).

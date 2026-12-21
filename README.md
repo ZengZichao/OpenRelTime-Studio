@@ -25,7 +25,7 @@ what the command line runs.
 | Appearance | Light / Dark, switched live from **View ▸ Theme** |
 | Icon | Hand-drawn vector SVG (full + small-size variant) |
 | Built-in example | **File ▸ Open Bundled Example…** (`Ctrl+I`) — a 24-taxon tree plus demo calibrations, no data needed |
-| Platforms | macOS 11+ (prebuilt Apple-silicon bundle) · Windows · Linux from the Python ≥ 3.10 wheel — see the [user guide](docs/usage-en.md) §2.3 |
+| Platforms | macOS 11+ (Apple-silicon bundle) · Windows x64 (bundle) · Linux x86_64 (bundle) · or the Python ≥ 3.10 wheel — see the [user guide](docs/usage-en.md) §2.3 |
 | License | GPL-3.0-or-later |
 | Python | ≥ 3.10 |
 
@@ -41,30 +41,39 @@ what the command line runs.
 
 ## Install
 
-Neither Studio nor the engine is published to a package index yet, so install
-from the files attached to the release. On macOS the app bundle needs no Python
-at all — download it, unzip, drag `OpenRelTimeStudio.app` to *Applications*:
+The engine `openreltime` is published on PyPI; Studio itself is not on a package
+index yet, so install Studio from the files attached to its release.
 
-```text
-https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.2/OpenRelTimeStudio-v0.1.2-macOS-arm64.zip
-```
+**macOS, no Python required.** Download and unzip `OpenRelTimeStudio-v0.1.3-macOS-arm64.zip`
+from the [release](https://github.com/ZengZichao/OpenRelTime-Studio/releases/tag/v0.1.3),
+then drag `OpenRelTimeStudio.app` into *Applications*. The bundle is ad-hoc
+signed and not notarised, so the first launch needs right-click → **Open** to
+get past Gatekeeper.
 
-Everywhere else, install both wheels in one command. The engine is named with
-its `[plot]` extra because Studio's dependency declaration asks for it, and that
-is what brings in matplotlib; PySide6 comes with Studio:
+**Windows and Linux, no Python required.** The same release attaches
+`OpenRelTimeStudio-v0.1.3-Windows-x64.zip` (unzip, run
+`OpenRelTimeStudio\OpenRelTimeStudio.exe`) and
+`OpenRelTimeStudio-v0.1.3-Linux-x86_64.tar.gz` (extract, run
+`OpenRelTimeStudio/OpenRelTimeStudio` in a graphical session).
+
+**Any platform, from Python.** One command installs Studio's wheel together with
+the engine. `[plot]` is what brings in matplotlib; PySide6 comes with Studio:
 
 ```bash
 pip install \
-  "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.1/openreltime-0.1.1-py3-none-any.whl" \
-  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.2/openreltime_studio-0.1.2-py3-none-any.whl"
+  "openreltime[plot]==0.1.2" \
+  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.3/openreltime_studio-0.1.3-py3-none-any.whl"
 ```
 
-> **Distribution.** Those URLs pin the engine at **v0.1.1** and Studio at
-> **v0.1.2** — bump the two together when you move to a newer release, since
-> analysis behaviour belongs to the engine. In a conda or micromamba environment,
-> activate the target environment first and prefer `python -m pip`. An index
-> release will be announced here when it happens; until then, or to work
-> offline, install from source (see *Development* below).
+> **Distribution.** The engine half also exists as a pinned release wheel:
+> `openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.2/openreltime-0.1.2-py3-none-any.whl`
+> — use either form, and pin the engine when a study must stay reproducible.
+> Studio's own wheel ships only from its GitHub release (there is no index
+> release yet); bump the version here and in `pyproject.toml` together when you
+> move to a newer release, since analysis behaviour belongs to the engine. In a
+> conda or micromamba environment, activate the target environment first and
+> prefer `python -m pip`. To work offline, install from source (see
+> *Development* below).
 
 ## Run
 
@@ -90,7 +99,7 @@ placeholders, not published dates.
 | **CI** | Confidence intervals for node ages, with optional per-branch variances |
 | **CorrTest** | Rate autocorrelation across the tree (ρ_s, ρ_ad and their decay) |
 | **ddBD** | Density-dependent birth–death diversification prior |
-| **Export** | CSV / NEXUS / JSON / PNG plus a replayable `run_reltime.sh` of equivalent CLI commands |
+| **Export** | CSV / NEXUS / JSON / PNG plus replayable `run_reltime.sh` and `run_reltime.cmd` scripts of the equivalent CLI commands |
 
 Interactive calibration is the reason the GUI exists: click a node, type a
 bound, see the marker on the tree. The equivalent-CLI panel shows the exact
@@ -114,24 +123,26 @@ or on a cluster.
   of an amber calibration ring, its two clades coloured by rate, isochrone arcs
   behind the tips. Two variants ship
   (`OpenRelTime-Studio.svg` for ≥ 65 px, `OpenRelTime-Studio-symbolic.svg` for
-  ≤ 64 px, where the full drawing would smear); `.png` and `.icns` are rasterised
-  from them by `openreltime_studio/resources/make_icon.py`.
+  ≤ 64 px, where the full drawing would smear); `.png`, `.icns` and `.ico` are
+  rasterised from them by `openreltime_studio/resources/make_icon.py`.
 
 ## Building a standalone app
 
-A prebuilt Apple Silicon bundle is attached to every release (*Install* above).
-To build one yourself from this checkout:
+Prebuilt bundles for macOS (Apple silicon), Windows (x64) and Linux (x86_64)
+are attached to every release (*Install* above). To build one yourself from
+this checkout:
 
 ```bash
-python -m pip install "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.1/openreltime-0.1.1-py3-none-any.whl"
+python -m pip install "openreltime[plot]"
 python -m pip install -e .
 python -m pip install pyinstaller
 pyinstaller openreltime_studio/resources/OpenRelTimeStudio.spec
 ```
 
-Produces `dist/OpenRelTimeStudio.app` on macOS — double-click, no Python
-install required for the end user. `dist/` is build output and is not
-committed; the bundle is published as a release attachment.
+Produces `dist/OpenRelTimeStudio.app` on macOS and `dist/OpenRelTimeStudio/`
+(an executable directory) on Windows and Linux — double-click (or run the
+binary), no Python install required for the end user. `dist/` is build output
+and is not committed; the bundles are published as release attachments.
 
 ## Documentation
 
@@ -147,7 +158,7 @@ committed; the bundle is published as a release attachment.
 ```bash
 git clone https://github.com/ZengZichao/OpenRelTime-Studio.git
 cd OpenRelTime-Studio
-python -m pip install "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.1/openreltime-0.1.1-py3-none-any.whl"
+python -m pip install "openreltime[plot]"
 python -m pip install -e ".[dev]"
 
 QT_QPA_PLATFORM=offscreen python -m pytest      # headless GUI + adapter suite

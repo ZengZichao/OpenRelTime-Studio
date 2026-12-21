@@ -45,7 +45,7 @@ Studio 提供的功能：
 | **CI** | 节点年龄的解析置信区间，以误差棒图呈现 |
 | **CorrTest** | 全树速率自相关检验（CorrScore、P 值区间、ρ_s 与 ρ_ad 及其衰减） |
 | **ddBD** | 密度依赖出生–死亡分化树先验，以拟合密度图呈现 |
-| **导出** | CSV / NEXUS / JSON / PNG，外加可重放的等效 CLI 脚本 `run_reltime.sh` |
+| **导出** | CSV / NEXUS / JSON / PNG，外加可重放的等效 CLI 脚本 `run_reltime.sh` 与 `run_reltime.cmd` |
 
 ### 1.1 所有计算都由引擎完成
 
@@ -65,9 +65,9 @@ Studio **不含任何算法**。界面上出现的每一个数字都由已安装
   实现来另算一遍。
 * **引擎是已安装的依赖，不是拷贝。** `openreltime` 是 `pyproject.toml` 中声明
   的依赖项，连同 `openreltime[plot]`（matplotlib）一起以**已安装的发行版**引入。
-  引擎与 Studio 目前都未发布到包索引，两者都只能从 Release 附带的文件或源码检出
-  安装——见 §2。Studio 不携带引擎源码的任何副本。若引擎改动了公共 API，需要跟进的
-  只有适配层这一处。
+  引擎自 0.1.1 起已发布到 PyPI；Studio 尚未上包索引，因此 Studio 只能从 Release
+  附带的文件或源码检出安装——见 §2。Studio 不携带引擎源码的任何副本。若引擎改动了
+  公共 API，需要跟进的只有适配层这一处。
 
 引擎主页：<https://github.com/ZengZichao/OpenRelTime>。
 
@@ -84,21 +84,28 @@ Studio **不含任何算法**。界面上出现的每一个数字都由已安装
 
 ### 2.1 从 Release 安装
 
-Studio 与引擎目前都未发布到包索引，因此有两条安装路径：macOS 的免安装包，
-或者两个 wheel。
+引擎 `openreltime` 已发布到 PyPI；Studio 自身尚未上包索引，因此有三条安装路径：
+macOS / Windows / Linux 的预构建应用包、Studio 的 wheel 加 PyPI 上的引擎，或者
+两个 GitHub Release 上固定的 wheel。
 
 **macOS，无需 Python。** 下载并解压
-[`OpenRelTimeStudio-v0.1.2-macOS-arm64.zip`](https://github.com/ZengZichao/OpenRelTime-Studio/releases/tag/v0.1.2)，
+[`OpenRelTimeStudio-v0.1.3-macOS-arm64.zip`](https://github.com/ZengZichao/OpenRelTime-Studio/releases/tag/v0.1.3)，
 把 `OpenRelTimeStudio.app` 拖进「应用程序」即可。该包只做了本机 ad-hoc 签名、
 未经 Apple 公证，所以首次启动可能需要右键 →「打开」来越过 Gatekeeper。
 
-**任意平台，用 wheel。** 一条命令装两个，pip 会照常从包索引解析它们的依赖
-（numpy、scipy、pandas、click、matplotlib、PySide6）：
+**Windows 与 Linux，无需 Python。** 同一个 Release 还附有
+`OpenRelTimeStudio-v0.1.3-Windows-x64.zip`（解压后运行
+`OpenRelTimeStudio\OpenRelTimeStudio.exe`）与
+`OpenRelTimeStudio-v0.1.3-Linux-x86_64.tar.gz`（解压后在图形会话中运行
+`OpenRelTimeStudio/OpenRelTimeStudio`）。
+
+**任意平台，用 Python 安装。** 一条命令装好 Studio 与引擎；pip 会照常从 PyPI
+解析它们的依赖（numpy、scipy、pandas、click、matplotlib、PySide6）：
 
 ```bash
 pip install \
-  "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.1/openreltime-0.1.1-py3-none-any.whl" \
-  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.2/openreltime_studio-0.1.2-py3-none-any.whl"
+  "openreltime[plot]==0.1.2" \
+  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.3/openreltime_studio-0.1.3-py3-none-any.whl"
 ```
 
 发行包名为 `OpenRelTime-Studio`，导入名为 `openreltime_studio`。两个运行时依赖：
@@ -114,8 +121,8 @@ pip install \
 ```bash
 micromamba activate <你的环境>       # 或：conda activate <你的环境>
 python -m pip install \
-  "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.1/openreltime-0.1.1-py3-none-any.whl" \
-  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.2/openreltime_studio-0.1.2-py3-none-any.whl"
+  "openreltime[plot]==0.1.2" \
+  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.3/openreltime_studio-0.1.3-py3-none-any.whl"
 ```
 
 `dev` extras（pytest、pytest-cov、ruff、mypy、defusedxml）不增加任何分析能力，只能从源码
@@ -127,22 +134,24 @@ python -m pip install \
 python -c "import openreltime, openreltime_studio; print(openreltime.__version__)"
 ```
 
-> **分发方式。** 上面两个 wheel 的 URL 各自固定在明确版本：引擎 **v0.1.1**、
-> Studio **v0.1.2**；升级时请一起更新，因为分析行为属于引擎。发布到包索引后会
-> 在此处公告。无论走哪条路径，依赖声明都一样：Studio 需要的是 `openreltime`
-> 这个**发行版**，而不是引擎源码树的副本或路径。
+> **分发方式。** 引擎来自 PyPI，上面固定为 **0.1.2**；其 GitHub Release 也附有
+> 同一个 wheel（`openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.2/openreltime-0.1.2-py3-none-any.whl`）。
+> Studio 的 wheel 只从 GitHub Release 发布，固定为 **v0.1.3**——升级时请把这里与
+> `pyproject.toml` 的版本一起改，因为分析行为属于引擎。无论走哪条路径，依赖声明
+> 都一样：Studio 需要的是 `openreltime` 这个**发行版**，而不是引擎源码树的副本或
+> 路径。
 
 ### 2.2 锁定引擎版本
 
-分析行为由引擎决定，因此需要长期复现的课题应当记录用的是哪个引擎。Release 的
-URL 已经替你锁好了：上面两种安装方式都显式把引擎写在 `v0.1.1`，重复执行就得到同一
-组合。
+分析行为由引擎决定，因此需要长期复现的课题应当记录用的是哪个引擎。上面两种安装
+方式都显式把引擎写在 `0.1.2`，重复执行就得到同一组合。（引擎的 GitHub Release
+wheel 同样独立于 PyPI 锁定该版本：
+`openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.2/openreltime-0.1.2-py3-none-any.whl`。）
 
-要只升级引擎而不动 Studio，就把同一个参数指向新版本的 Release：
+要只升级引擎而不动 Studio，就改版本号让 pip 原地升级：
 
 ```bash
-python -m pip install --upgrade \
-  "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.1/openreltime-0.1.1-py3-none-any.whl"
+python -m pip install --upgrade "openreltime[plot]==0.1.2"
 ```
 
 请把两个版本号与结果放在一起记录；`docs/usage-zh.md` §7 说明了每次运行写出的
@@ -155,18 +164,19 @@ python -m pip install --upgrade \
 | 项目 | 声明内容 |
 | --- | --- |
 | Python | `requires-python = ">=3.10"`；classifiers 列出 3.10、3.11、3.12、3.13 |
-| 桌面平台 | classifiers `Environment :: MacOS X` 与 `Environment :: Win32 (MS Windows)` |
+| 桌面平台 | classifiers `Environment :: MacOS X`、`Environment :: Win32 (MS Windows)` 与 `Operating System :: POSIX :: Linux` |
 | 开发状态 | `Development Status :: 4 - Beta` |
 | 许可 | `GPL-3.0-or-later` |
 
-**已声明的桌面目标平台是 macOS 与 Windows。** Studio 自身不含编译扩展代码，
-以纯 Python 轮子安装（`py3-none-any`），因此同一个轮子也能装在 Linux 上；
-项目未声明 Linux 平台 classifier，预构建的 `.app` 应用包也只面向 Apple
-silicon macOS。CI 工作流覆盖三个平台：`ubuntu-latest` 与 `macos-latest` 上用
-Python 3.10–3.13、`windows-latest` 上用 Python 3.13 无头运行测试套件（包括 Qt
-的 `offscreen` 平台插件与 53 个 `requires_qt` 用例）。Linux 上的无头运行需要
-系统库 `libegl1`、`libgl1`、`libxkbcommon0`；画布的 CJK 字体回退链同样包含一个
-Linux 字体。一次安装的下载体量主要来自它拉取的 PySide6 轮子，而不是 Studio 本身。
+**已声明的桌面目标平台是 macOS、Windows 与 Linux。** Studio 自身不含编译扩展代码，
+以纯 Python 轮子安装（`py3-none-any`），因此同一个轮子能装在 Python 3.10–3.13
+的每个平台上。每个 Release 还附有预构建应用包：Apple silicon macOS（`.app`，
+macOS 11+）、Windows x64 与 Linux x86_64。CI 工作流覆盖三个平台：`ubuntu-latest`
+与 `macos-latest` 上用 Python 3.10–3.13、`windows-latest` 上用 Python 3.13 无头
+运行测试套件（包括 Qt 的 `offscreen` 平台插件与 53 个 `requires_qt` 用例）。
+Linux 上的无头运行需要系统库 `libegl1`、`libgl1`、`libxkbcommon0`；画布的 CJK
+字体回退链同样包含一个 Linux 字体。一次安装的下载体量主要来自它拉取的 PySide6
+轮子，而不是 Studio 本身。
 
 ### 2.3.1 校验打包结果
 
@@ -177,25 +187,26 @@ openreltime-studio --self-check
 ```
 
 它会确认中英文目录、内置示例文件、两个图标变体都能在**已安装的包内**解析到；
-有任何缺失就以 `FAIL <什么>` 打印并非零退出——判断 `.app` 有没有把资源打进去
-最快的办法就是它。
+有任何缺失就以 `FAIL <什么>` 打印并非零退出——判断 `.app`（或 Windows/Linux
+应用包）有没有把资源打进去最快的办法就是它。
 
 ### 2.4 从源码安装
+
+检出仍然需要引擎作为一个**已安装的发行版**；先从 PyPI（或从引擎的 Release
+wheel）装好它：
 
 ```bash
 git clone https://github.com/ZengZichao/OpenRelTime-Studio.git
 cd OpenRelTime-Studio
-python -m pip install "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.1/openreltime-0.1.1-py3-none-any.whl"
+python -m pip install "openreltime[plot]==0.1.2"
 python -m pip install -e ".[dev]"
 ```
 
-检出仍然需要引擎作为一个**已安装的发行版**，在包索引发布之前就只能用 Release
-的 wheel，所以要先装引擎再装 Studio。
-
 ### 2.5 构建独立应用（可选）
 
-每个 Release 都已附有一份预构建的应用包（见 §2.1）。要自己构建——双击即用的
-macOS 应用，最终用户无需安装 Python——就用包内附带的 PyInstaller spec：
+每个 Release 都已附有 macOS、Windows 与 Linux 的预构建应用包（见 §2.1）。
+要自己构建——双击即用、最终用户无需安装 Python 的应用——就用包内附带的
+PyInstaller spec：
 
 ```bash
 python -m pip install -e .
@@ -203,13 +214,15 @@ python -m pip install pyinstaller
 pyinstaller openreltime_studio/resources/OpenRelTimeStudio.spec
 ```
 
-产物为 `dist/OpenRelTimeStudio.app`；`dist/` 是构建输出，不纳入版本管理，应用包
-以 Release 附件的形式发布。该 spec 会把双语消息目录、SVG 图标与内置
-示例（`openreltime_studio/examples/`：`example_tree.nwk`、
+macOS 上产物为 `dist/OpenRelTimeStudio.app`；Windows 与 Linux 上产物为
+`dist/OpenRelTimeStudio/`，一个包含可执行文件及其依赖库的目录。`dist/` 是构建
+输出，不纳入版本管理，应用包以 Release 附件的形式发布。该 spec 会把双语消息
+目录、SVG 图标与内置示例（`openreltime_studio/examples/`：`example_tree.nwk`、
 `example_calibrations.tsv` 及其 `README.md`）打进包内——三者都在运行时从包内
-读取——同时强制 `console=False`，并设置包标识符 `org.openreltime.studio`。
-因为示例随包进入应用，冻结打包的 `.app` 里「文件 ▸ 打开内置示例…」与源码
-安装版一样可用（见 §3.4）。
+读取——同时强制 `console=False`，并在 macOS 上设置包标识符
+`org.openreltime.studio`（使用 `icon.icns`；Windows 可执行文件使用
+`icon.ico`）。因为示例随包进入应用，冻结打包的应用里「文件 ▸ 打开内置示例…」
+与源码安装版一样可用（见 §3.4）。
 
 ---
 
@@ -471,14 +484,15 @@ CorrTest 与 ddBD 的结果（这两类分析不填表）。行底色交替，�
 Dock。若 `QtSvg` 不可用，则退回用 `QPainter` 按同一套几何手工绘制，因此图标
 不会是单一大图放大出来的模糊位图。
 
-与它并排的 `.png` 与 `.icns` 只是**派生产物**，供打包器与安装器使用；改完 SVG
-后用下面命令重新生成：
+与它并排的 `.png`、`.icns` 与 `.ico` 只是**派生产物**，供打包器与安装器使用；
+改完 SVG 后用下面命令重新生成：
 
 ```bash
 python openreltime_studio/resources/make_icon.py
 ```
 
-（`icon.icns` 只在 macOS 上生成，依赖系统自带的 `sips` / `iconutil`。）
+（`icon.icns` 只在 macOS 上生成，依赖系统自带的 `sips` / `iconutil`；
+`icon.ico` 是多尺寸的 Windows 可执行文件图标，任何平台都能生成。）
 
 ---
 
@@ -850,7 +864,8 @@ CorrTest 与 ddBD 不填表；它们的结果在表格上方的摘要行和各�
    流水线里没有 calibrate 步骤，对话框会说明情况而不写出一个孤立文件：
    「校正点仅存在于界面中（等效脚本不含 calibrate 步骤），未写出
    calibrations.tsv」。
-6. 存在等效命令时写出 `run_reltime.sh`，并置为可执行。
+6. 存在等效命令时写出 `run_reltime.sh`（POSIX）与 `run_reltime.cmd`
+   （Windows），并把前者置为可执行。
 
 最后弹出 **导出完成** 对话框，列出每一个写出的文件及附加注记；状态栏显示
 「已导出到 {directory}」。若引擎拒绝写出，则弹出 **导出失败** 并附异常文本。
@@ -881,10 +896,11 @@ openreltime calibrate -i "/path/to/tree.nwk" -c "calibrations.tsv" --fmt newick 
   `--outgroup-check`）与 `--outgroup` 一律显式写出，即使等于默认值，以保证重放
   用的树与界面上用的是同一棵；
 * `--n-effective` 只在 `effective` 方法下出现，`--seed` 只在勾选固定种子时出现；
-* `run_reltime.sh` 开头是 `set -euo pipefail` 与 `cd "$(dirname "$0")"`，因为
-  `calibrations.tsv` 与 `openreltime_result` 前缀都是相对脚本自身目录写出的
-  ——从哪里运行它都能找到自己的输入。若没有任何可导出内容，注记会写「没有可
-  导出的等效 CLI 命令，未写出 run_reltime.sh」。
+* `run_reltime.sh` 开头是 `set -euo pipefail` 与 `cd "$(dirname "$0")"`，
+  `run_reltime.cmd` 开头是 `chcp 65001`、`cd /d "%~dp0"` 与逐条命令的
+  `errorlevel` 检查，因为 `calibrations.tsv` 与 `openreltime_result` 前缀都是
+  相对脚本自身目录写出的——从哪里运行它都能找到自己的输入。若没有任何可导出
+  内容，注记会写「没有可导出的等效 CLI 命令，未写出重放脚本」。
 
 由于这些命令走的正是 GUI 调用的那套引擎 API，导出的数字与重放得到的数字天然
 一致。
@@ -956,7 +972,7 @@ logger 上的处理器保留最近 **500** 行，格式为
 | **▶  运行置信区间** 是灰的 | 没有校正后结果：先完成 §6.5。 |
 | 我的校正点不见了 | 载入另一棵树会使校正点作废——它们的节点编号属于上一棵树的拓扑。可以把它们导出到 `calibrations.tsv`，或保留当初载入的 TSV 再重新加载。 |
 | 导出的 PNG 不是我预期的那张树图 | PNG 跟随**当前标签页**：RRF 与 **校正** 标签页保存 `timetree.png`，因此 CI 标签页激活时得到的是 `ci.png`。想要哪个视图就切到哪个标签页再导出。 |
-| 导出目录里没有 `run_reltime.sh` | 当时还没有记录到任何等效命令——脚本只在至少一个阶段跑过之后才写出。导出完成对话框会明确告诉你：「没有可导出的等效 CLI 命令，未写出 run_reltime.sh」 |
+| 导出目录里没有 `run_reltime.sh` / `run_reltime.cmd` | 当时还没有记录到任何等效命令——脚本只在至少一个阶段跑过之后才写出。导出完成对话框会明确告诉你：「没有可导出的等效 CLI 命令，未写出重放脚本」 |
 | **复制 CLI** 没有反应 | 面板里仍是占位提示「# 运行分析后在此显示等效 CLI 命令」。 |
 | 重跑 RRF 之后数字变了 | 属于预期：重跑 RRF 会使基于上一轮 RRF 得到的校正、CI、CorrTest、ddBD 结果全部作废。 |
 
@@ -1204,8 +1220,9 @@ self.node_table.setHorizontalHeaderLabels([i18n.t("nodetable.col_time")])
 ### 10.7 打包
 
 `[tool.setuptools.package-data]` 会把 JSON 目录（两种语言）、SVG 图标、生成的
-`.png` / `.icns` 以及 `.spec` 一起装进包；`MANIFEST.in` 再把文档、tools、测试
-用到的示例数据和法律文件加进 sdist。PyInstaller spec 在包内保持代码所预期的
-相对位置上放入消息目录与图标，把引擎与 Studio 的子模块列为 hidden imports，
-排除 `tkinter` / PyQt / notebook 那一类依赖，并构建无控制台的 `.app`。改完 SVG
-后记得重新生成位图（§5.5）。
+`.png` / `.icns` / `.ico` 以及 `.spec` 一起装进包；`MANIFEST.in` 再把文档、
+tools、测试用到的示例数据和法律文件加进 sdist。PyInstaller spec 在包内保持
+代码所预期的相对位置上放入消息目录与图标，把引擎与 Studio 的子模块列为
+hidden imports，排除 `tkinter` / PyQt / notebook 那一类依赖，并构建无控制台的
+应用包——macOS 上是 `.app`，Windows 与 Linux 上是可执行目录。改完 SVG 后记得
+重新生成位图（§5.5）。

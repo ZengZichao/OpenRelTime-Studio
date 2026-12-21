@@ -6,14 +6,29 @@
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，版本号遵循
 [语义化版本 Semantic Versioning](https://semver.org/spec/v2.0.0.html)。
 
-## 未发布
+## 0.1.3 — 2026-12-21
+
+跨平台完善、PyPI 对齐与文档规范化；算法与数据格式均无改动。冻结应用包内嵌
+引擎 `openreltime` v0.1.2。
+
+### 新增
+
+- 在 macOS（Apple silicon）`.app` 之外，新增 Windows（x64）与 Linux（x86_64）
+  预构建独立应用包；PyInstaller spec 在非 macOS 平台改为产出可执行目录，
+  Windows 可执行文件嵌入 `icon.ico`。CI 在三个平台上构建冻结应用包并跑
+  `--self-check`。
+- 导出步骤现在额外写出 `run_reltime.cmd`——与 `run_reltime.sh` 等价的
+  `cmd.exe` 原生重放脚本（`chcp 65001`、`cd /d "%~dp0"`、逐条命令失败即停）。
+- 新增 `Operating System :: POSIX :: Linux` classifier：macOS、Windows 与
+  Linux 均为已声明的桌面目标平台。
 
 ### 变更
 
-- 文档规范化：安装说明改为指向当前发布资产（Studio v0.1.2、引擎 v0.1.1）；
-  平台说明、贡献指南、安全策略与用户手册的开发者须知更新为实测的 155 个用例
-  和已跑通的 Windows CI 行；文档索引补齐根目录全部文档；两份 README 的徽章行、
-  平台行与文档链接保持一致；sdist 现在包含 `CONTRIBUTING.md` 与 `SECURITY.md`。
+- 文档规范化：安装说明指向当前发布资产（Studio v0.1.3、引擎 v0.1.2），并
+  说明 `openreltime` 已发布到 PyPI、Studio 仍只通过 GitHub Release 分发；
+  平台说明、贡献指南、安全策略与用户手册的开发者须知同步为实测的 155 个用例
+  与已跑通的 Windows CI 行；文档索引列出根目录全部文档；两份 README 的徽章
+  行、平台行与文档链接保持一致；sdist 包含 `CONTRIBUTING.md` 与 `SECURITY.md`。
 
 ## 0.1.2 — 2026-10-25
 

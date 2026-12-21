@@ -1355,7 +1355,8 @@ class MainWindow(QMainWindow):
             )
             return
 
-        # 导出交互式添加的校正点，保证 run_reltime.sh 里的 -c 可复现。
+        # 导出交互式添加的校正点，保证重放脚本（run_reltime.sh / .cmd）里的
+        # -c 可复现。
         # 只要脚本包含 calibrate/ci 步骤就必须有这个文件，与当前导出的
         # 结果类型无关（导 CI 结果时 result 不是 CalibratedResult）
         cals = self.calibration_editor.calibrations
@@ -1395,8 +1396,7 @@ class MainWindow(QMainWindow):
             # LF, UTF-8, always: this is a POSIX shell script, and writing it with
             # the platform defaults would hand Windows users a CRLF file that bash
             # rejects line by line, and a non-UTF-8 file that the engine's own
-            # tooling cannot re-read.  chmod is a no-op for the execute bits on
-            # Windows, so the file is replayable anywhere except there.
+            # tooling cannot re-read.
             script_path.write_text(
                 adapter.build_cli_script(commands),
                 encoding="utf-8",
@@ -1404,6 +1404,17 @@ class MainWindow(QMainWindow):
             )
             script_path.chmod(0o755)
             written.append(script_path)
+
+            # Native Windows twin: cmd.exe rejects a UTF-8 BOM on the first line
+            # and wants CRLF, so this one is written without BOM and with CRLF;
+            # `chcp 65001` inside the script switches the parser to UTF-8.
+            batch_path = out_dir / "run_reltime.cmd"
+            batch_path.write_text(
+                adapter.build_cli_batch(commands),
+                encoding="utf-8",
+                newline="\r\n",
+            )
+            written.append(batch_path)
         else:
             notes.append(i18n.t("export.note_no_cli"))
         if cals and not needs_cal_file:

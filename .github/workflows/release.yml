@@ -1,9 +1,9 @@
 name: Release
 
-# Tag-driven publishing: pushing vX.Y.Z builds the sdist/wheel and the frozen
-# macOS .app bundle, then attaches both to a release named after the tag.
-# The release checklist (version bumps, engine pin sync) lives in
-# CONTRIBUTING.md.
+# Tag-driven publishing: pushing vX.Y.Z builds the sdist/wheel and frozen
+# bundles for macOS (Apple silicon), Windows (x64) and Linux (x86_64), then
+# attaches all of them to a release named after the tag.  The release
+# checklist (version bumps, engine pin sync) lives in CONTRIBUTING.md.
 
 on:
   push:
@@ -18,7 +18,7 @@ concurrency:
 
 env:
   # Keep in sync with ci.yml.  Bump both when the engine publishes a new tag.
-  ENGINE_REF: v0.1.1
+  ENGINE_REF: v0.1.2
 
 jobs:
   build:
@@ -101,9 +101,97 @@ jobs:
           path: dist/*.zip
           if-no-files-found: error
 
+  windows-bundle:
+    name: Build Windows bundle
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install the engine, Studio and PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "openreltime[plot] @ git+https://github.com/ZengZichao/OpenRelTime.git@${{ env.ENGINE_REF }}"
+          python -m pip install -e .
+          python -m pip install pyinstaller
+
+      - name: Build the bundle
+        run: pyinstaller openreltime_studio/resources/OpenRelTimeStudio.spec
+
+      - name: Smoke-check the bundle
+        # The executable is windowed (no console), so wait on the process and
+        # inspect its exit code instead of relying on stdout.
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "dist/OpenRelTimeStudio/OpenRelTimeStudio.exe" `
+               -ArgumentList "--self-check" -Wait -PassThru
+          if ($p.ExitCode -ne 0) {
+            throw "OpenRelTimeStudio.exe --self-check failed with exit code $($p.ExitCode)"
+          }
+
+      - name: Zip the bundle
+        shell: pwsh
+        run: |
+          Compress-Archive -Path dist/OpenRelTimeStudio `
+            -DestinationPath "dist/OpenRelTimeStudio-${{ github.ref_name }}-Windows-x64.zip"
+
+      - name: Upload bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-bundle
+          path: dist/*.zip
+          if-no-files-found: error
+
+  linux-bundle:
+    name: Build Linux bundle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install system libraries for Qt (Linux)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libegl1 libgl1 libxkbcommon0
+
+      - name: Install the engine, Studio and PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "openreltime[plot] @ git+https://github.com/ZengZichao/OpenRelTime.git@${{ env.ENGINE_REF }}"
+          python -m pip install -e .
+          python -m pip install pyinstaller
+
+      - name: Build the bundle
+        run: pyinstaller openreltime_studio/resources/OpenRelTimeStudio.spec
+
+      - name: Smoke-check the bundle
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: dist/OpenRelTimeStudio/OpenRelTimeStudio --self-check
+
+      - name: Package the bundle
+        run: |
+          cd dist
+          tar -czf "OpenRelTimeStudio-${GITHUB_REF_NAME}-Linux-x86_64.tar.gz" OpenRelTimeStudio
+
+      - name: Upload bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-bundle
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
   publish:
     name: Attach assets to the release
-    needs: [build, macos-bundle]
+    needs: [build, macos-bundle, windows-bundle, linux-bundle]
     runs-on: ubuntu-latest
     permissions:
       contents: write

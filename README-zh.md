@@ -23,7 +23,7 @@ API 计算，GUI 不重写任何算法，命令行走的也是同一份引擎代
 | 界面主题 | 浅色 / 深色，经「视图 ▸ 主题」即时切换 |
 | 应用图标 | 手绘矢量 SVG（完整图 + 小尺寸简化变体） |
 | 内置示例 | **文件 ▸ 打开内置示例…**（`Ctrl+I`）——24 尖示例树 + 演示校正点，不必自备数据 |
-| 平台 | macOS 11+（预构建 Apple silicon 应用包）· Windows · Linux 用 Python ≥ 3.10 wheel 安装——见[用户手册](docs/usage-zh.md) §2.3 |
+| 平台 | macOS 11+（Apple silicon 应用包）· Windows x64（应用包）· Linux x86_64（应用包）· 或用 Python ≥ 3.10 wheel——见[用户手册](docs/usage-zh.md) §2.3 |
 | 许可证 | GPL-3.0-or-later |
 | Python | ≥ 3.10 |
 
@@ -39,26 +39,35 @@ API 计算，GUI 不重写任何算法，命令行走的也是同一份引擎代
 
 ## 安装
 
-Studio 与引擎目前都未发布到包索引，请从 Release 附带的文件安装。macOS 上应用包
-完全不需要 Python——下载、解压，把 `OpenRelTimeStudio.app` 拖进「应用程序」即可：
+引擎 `openreltime` 已发布到 PyPI；Studio 自身尚未上包索引，请从其 Release 附带的
+文件安装。
 
-```text
-https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.2/OpenRelTimeStudio-v0.1.2-macOS-arm64.zip
-```
+**macOS，无需 Python。** 从 [Release](https://github.com/ZengZichao/OpenRelTime-Studio/releases/tag/v0.1.3)
+下载并解压 `OpenRelTimeStudio-v0.1.3-macOS-arm64.zip`，把 `OpenRelTimeStudio.app`
+拖进「应用程序」即可。该包只做了本机 ad-hoc 签名、未经 Apple 公证，所以首次启动
+需要右键 →「打开」来绕过 Gatekeeper。
 
-其他平台一条命令安装两个 wheel。引擎要带 `[plot]` extra（Studio 的依赖声明就是
-这么写的），matplotlib 由它带来；PySide6 随 Studio 一起装：
+**Windows 与 Linux，无需 Python。** 同一个 Release 还附有
+`OpenRelTimeStudio-v0.1.3-Windows-x64.zip`（解压后运行
+`OpenRelTimeStudio\OpenRelTimeStudio.exe`）与
+`OpenRelTimeStudio-v0.1.3-Linux-x86_64.tar.gz`（解压后在图形会话中运行
+`OpenRelTimeStudio/OpenRelTimeStudio`）。
+
+**任意平台，用 Python 安装。** 一条命令装好 Studio 的 wheel 与引擎；`[plot]`
+extra 带来 matplotlib，PySide6 随 Studio 一起装：
 
 ```bash
 pip install \
-  "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.1/openreltime-0.1.1-py3-none-any.whl" \
-  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.2/openreltime_studio-0.1.2-py3-none-any.whl"
+  "openreltime[plot]==0.1.2" \
+  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.3/openreltime_studio-0.1.3-py3-none-any.whl"
 ```
 
-> **分发方式。** 上面两个 URL 分别固定引擎 **v0.1.1** 与 Studio **v0.1.2**——
-> 升级时请两处一起改，因为分析行为属于引擎。在 conda / micromamba 环境里先激活
-> 目标环境，并优先使用 `python -m pip`。发布到包索引后会在此处公告；在此之前，
-> 或者需要离线安装时，请从源码安装（见下文「开发」）。
+> **分发方式。** 引擎那一半也可以从固定的 Release wheel 安装：
+> `openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.2/openreltime-0.1.2-py3-none-any.whl`
+> ——两种写法等价，需要长期复现时请固定引擎版本。Studio 自己的 wheel 只从 GitHub
+> Release 发布（目前尚无索引发布）；升级时请把这里与 `pyproject.toml` 的版本一起改，
+> 因为分析行为属于引擎。在 conda / micromamba 环境里先激活目标环境，并优先使用
+> `python -m pip`。需要离线安装时请从源码安装（见下文「开发」）。
 
 ## 启动
 
@@ -82,7 +91,7 @@ openreltime-studio          # 或：python -m openreltime_studio
 | **CI** | 节点年龄的置信区间，可指定逐分支方差 |
 | **CorrTest** | 树上速率自相关检验（ρ_s、ρ_ad 及其衰减） |
 | **ddBD** | 密度依赖出生–死亡分化先验 |
-| **导出** | CSV / NEXUS / JSON / PNG，外加可重放的等效 CLI 脚本 `run_reltime.sh` |
+| **导出** | CSV / NEXUS / JSON / PNG，外加可重放的等效 CLI 脚本 `run_reltime.sh` 与 `run_reltime.cmd` |
 
 交互式校正正是图形界面的价值所在：点一个节点、填一个边界，标记立刻画在树上。
 「等效命令行」面板会同步显示你刚才那步对应的命令，因此任何一次会话都能在命令行
@@ -100,23 +109,25 @@ openreltime-studio          # 或：python -m openreltime_studio
   目录中，新增语言不必改动控件代码。
 * 应用图标是手绘矢量图：年代树从一枚琥珀色校正环里向右舒展，两支按速率冷暖分色，
   尖后是等时线弧。包内带两个变体（≥ 65 px 用 `OpenRelTime-Studio.svg`，≤ 64 px 用
-  `OpenRelTime-Studio-symbolic.svg`，因为主图在小尺度会糊）；`.png` 与 `.icns`
-  由 `openreltime_studio/resources/make_icon.py` 从它们栅格化得到。
+  `OpenRelTime-Studio-symbolic.svg`，因为主图在小尺度会糊）；`.png`、`.icns`
+  与 `.ico` 由 `openreltime_studio/resources/make_icon.py` 从它们栅格化得到。
 
 ## 打包成独立应用
 
-每个 Release 都已附有一份预构建的 Apple Silicon 应用包（见上文「安装」）。要在
-macOS 上自行构建，就从这份检出里打包：
+每个 Release 都已附有 macOS（Apple silicon）、Windows（x64）与 Linux（x86_64）的
+预构建应用包（见上文「安装」）。要自己从这份检出里构建：
 
 ```bash
-python -m pip install "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.1/openreltime-0.1.1-py3-none-any.whl"
+python -m pip install "openreltime[plot]"
 python -m pip install -e .
 python -m pip install pyinstaller
 pyinstaller openreltime_studio/resources/OpenRelTimeStudio.spec
 ```
 
-在 macOS 上产出 `dist/OpenRelTimeStudio.app`——双击即用，终端用户无需安装 Python。
-`dist/` 是构建输出，不纳入版本管理；应用包以 Release 附件的形式发布。
+macOS 上产出 `dist/OpenRelTimeStudio.app`，Windows 与 Linux 上产出
+`dist/OpenRelTimeStudio/`（可执行目录）——双击（或直接运行其中的可执行文件）即用，
+终端用户无需安装 Python。`dist/` 是构建输出，不纳入版本管理；应用包以 Release
+附件的形式发布。
 
 ## 文档
 
@@ -132,7 +143,7 @@ pyinstaller openreltime_studio/resources/OpenRelTimeStudio.spec
 ```bash
 git clone https://github.com/ZengZichao/OpenRelTime-Studio.git
 cd OpenRelTime-Studio
-python -m pip install "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.1/openreltime-0.1.1-py3-none-any.whl"
+python -m pip install "openreltime[plot]"
 python -m pip install -e ".[dev]"
 
 QT_QPA_PLATFORM=offscreen python -m pytest      # 无头 GUI + 适配层测试

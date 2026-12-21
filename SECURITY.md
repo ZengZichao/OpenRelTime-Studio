@@ -28,8 +28,8 @@ prefix `[security]`.
 Include as much of the following as you can:
 
 - the Studio version (and the engine `openreltime` version) you used;
-- the platform and how the app was installed (frozen `.app` bundle, or pip
-  install from source);
+- the platform and how the app was installed (frozen bundle, or pip install
+  from source);
 - a minimal tree file or calibration file that triggers the problem;
 - what a successful attack would look like from your point of view.
 
@@ -55,7 +55,7 @@ vulnerability**（
 给出的地址，主题加 `[security]` 前缀。
 
 报告时请尽量附上：Studio 与引擎 `openreltime` 的版本、操作系统与安装方式
-（冻结的 `.app` 包或源码 pip 安装）、能触发问题的最小树文件或校正点文件，
+（冻结应用包或源码 pip 安装）、能触发问题的最小树文件或校正点文件，
 以及你认为的攻击路径。通常两周内会给出回复；修复发布前请保持报告私密，
 发布说明中会注明贡献者（除非你希望匿名）。
 

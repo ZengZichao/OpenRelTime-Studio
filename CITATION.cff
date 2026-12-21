@@ -16,7 +16,7 @@ authors:
   - name: "王寅炤"
     email: "wyz@sjtu.edu.cn"
     orcid: "https://orcid.org/0000-0001-8715-1386"
-version: "0.1.2"
+version: "0.1.3"
 # The DOI below is the Zenodo *version* record minted for v0.1.2 when the
 # release was published (concept DOI: 10.5281/zenodo.23053174, which is what
 # this file carried until then).  10.5281/zenodo.23053175 is the v0.1.0

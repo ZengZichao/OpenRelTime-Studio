@@ -610,6 +610,27 @@ def build_cli_script(commands: Sequence[str]) -> str:
     )
 
 
+def build_cli_batch(commands: Sequence[str]) -> str:
+    """把同一组等效 CLI 命令拼成可重放的 Windows ``cmd.exe`` 批处理脚本。
+
+    与 :func:`build_cli_script` 逐条对应：``cd /d "%~dp0"`` 切到脚本所在
+    目录，``chcp 65001`` 让 UTF-8 写出的标签按 UTF-8 解析，每条命令之后检查
+    ``errorlevel`` 并立即退出，对应 bash 版的 ``set -euo pipefail``。
+    """
+    body = "\n".join(
+        f"{cmd}\nif errorlevel 1 exit /b %errorlevel%"
+        for cmd in commands
+        if cmd
+    )
+    return (
+        "@echo off\n"
+        "chcp 65001 >nul\n"
+        "setlocal\n"
+        'cd /d "%~dp0"\n'
+        f"{body}\n"
+    )
+
+
 # ── 导出 ────────────────────────────────────────────────────────────────
 
 def export_result(
