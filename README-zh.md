@@ -1,8 +1,12 @@
 # OpenRelTime Studio
 
-**语言：中文** · [English](README.md)
+**语言：简体中文** · [English](README.md)
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23053174.svg)](https://doi.org/10.5281/zenodo.23053174)
+[![CI](https://github.com/ZengZichao/OpenRelTime-Studio/actions/workflows/ci.yml/badge.svg)](https://github.com/ZengZichao/OpenRelTime-Studio/actions/workflows/ci.yml)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
+[![ORCID](https://img.shields.io/badge/ORCID-0000--0001--6553--970X-a6ce39?logo=orcid&logoColor=white)](https://orcid.org/0000-0001-6553-970X)
 
 **面向相对速率分子测年的原生桌面软件。**
 OpenRelTime Studio 把 [OpenRelTime](https://github.com/ZengZichao/OpenRelTime)
@@ -19,6 +23,7 @@ API 计算，GUI 不重写任何算法，命令行走的也是同一份引擎代
 | 界面主题 | 浅色 / 深色，经「视图 ▸ 主题」即时切换 |
 | 应用图标 | 手绘矢量 SVG（完整图 + 小尺寸简化变体） |
 | 内置示例 | **文件 ▸ 打开内置示例…**（`Ctrl+I`）——24 尖示例树 + 演示校正点，不必自备数据 |
+| 平台 | macOS 11+（预构建 Apple silicon 应用包）· Windows · Linux 用 Python ≥ 3.10 wheel 安装——见[用户手册](docs/usage-zh.md) §2.3 |
 | 许可证 | GPL-3.0-or-later |
 | Python | ≥ 3.10 |
 
@@ -38,7 +43,7 @@ Studio 与引擎目前都未发布到包索引，请从 Release 附带的文件�
 完全不需要 Python——下载、解压，把 `OpenRelTimeStudio.app` 拖进「应用程序」即可：
 
 ```text
-https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.0/OpenRelTimeStudio-v0.1.0-macOS-arm64.zip
+https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.2/OpenRelTimeStudio-v0.1.2-macOS-arm64.zip
 ```
 
 其他平台一条命令安装两个 wheel。引擎要带 `[plot]` extra（Studio 的依赖声明就是
@@ -46,14 +51,14 @@ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.0/OpenRe
 
 ```bash
 pip install \
-  "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.0/openreltime-0.1.0-py3-none-any.whl" \
-  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.0/openreltime_studio-0.1.0-py3-none-any.whl"
+  "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.1/openreltime-0.1.1-py3-none-any.whl" \
+  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.2/openreltime_studio-0.1.2-py3-none-any.whl"
 ```
 
-> **分发方式。** 上面两个 URL 固定在 **v0.1.0**——升级时请两处一起改，因为分析行为
-> 属于引擎。在 conda / micromamba 环境里先激活目标环境，并优先使用 `python -m pip`。
-> 发布到包索引后会在此处公告；在此之前，或者需要离线安装时，请从源码安装（见下文
-> 「开发」）。
+> **分发方式。** 上面两个 URL 分别固定引擎 **v0.1.1** 与 Studio **v0.1.2**——
+> 升级时请两处一起改，因为分析行为属于引擎。在 conda / micromamba 环境里先激活
+> 目标环境，并优先使用 `python -m pip`。发布到包索引后会在此处公告；在此之前，
+> 或者需要离线安装时，请从源码安装（见下文「开发」）。
 
 ## 启动
 
@@ -104,7 +109,7 @@ openreltime-studio          # 或：python -m openreltime_studio
 macOS 上自行构建，就从这份检出里打包：
 
 ```bash
-python -m pip install "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.0/openreltime-0.1.0-py3-none-any.whl"
+python -m pip install "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.1/openreltime-0.1.1-py3-none-any.whl"
 python -m pip install -e .
 python -m pip install pyinstaller
 pyinstaller openreltime_studio/resources/OpenRelTimeStudio.spec
@@ -115,10 +120,11 @@ pyinstaller openreltime_studio/resources/OpenRelTimeStudio.spec
 
 ## 文档
 
-* [用户手册（简体中文）](docs/usage-zh.md)
-* [User guide (English)](docs/usage-en.md)
+* [用户手册（简体中文）](docs/usage-zh.md) · [User guide (English)](docs/usage-en.md)
 * [文档索引](docs/README.md)
+* [测试套件说明（简体中文）](docs/testing-zh.md) · [Test-suite inventory (English)](docs/testing.md)
 * [版本记录（简体中文）](CHANGELOG-zh.md) · [Changelog (English)](CHANGELOG.md)
+* [贡献指南](CONTRIBUTING.md) · [安全策略](SECURITY.md)
 * 引擎文档与方法说明：<https://github.com/ZengZichao/OpenRelTime/tree/main/docs>
 
 ## 开发
@@ -126,20 +132,20 @@ pyinstaller openreltime_studio/resources/OpenRelTimeStudio.spec
 ```bash
 git clone https://github.com/ZengZichao/OpenRelTime-Studio.git
 cd OpenRelTime-Studio
-python -m pip install "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.0/openreltime-0.1.0-py3-none-any.whl"
+python -m pip install "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.1/openreltime-0.1.1-py3-none-any.whl"
 python -m pip install -e ".[dev]"
 
 QT_QPA_PLATFORM=offscreen python -m pytest      # 无头 GUI + 适配层测试
 python tools/check_i18n.py                      # 双语目录 / 主题令牌门禁
 ```
 
-测试套件共 **144 个用例、分布在 7 个文件**里，其中真正的适配层测试只有 19
-个；其余检查打包与随包资源、文档卫生、双语目录、界面背后的逻辑、树形几何与
-实时界面本身。[docs/testing-zh.md](docs/testing-zh.md) 逐个文件列出覆盖范围、
-用哪个标记门控 Qt 绑定与引擎，以及在有 / 无这两个依赖的机器上的实测数字
-（[English](docs/testing.md)）。
+测试套件共 **155 个用例、分布在 8 个文件**里，其中真正的适配层测试只有 19
+个；其余检查打包与随包资源、文档卫生、双语目录、界面背后的逻辑、树形几何、
+界面布局契约与实时界面本身。[docs/testing-zh.md](docs/testing-zh.md) 逐个文件
+列出覆盖范围、用哪个标记门控 Qt 绑定与引擎，以及在有 / 无这两个依赖的机器上的
+实测数字（[English](docs/testing.md)）。
 
-这 144 个用例管的是**前端**：适配层接线、打包、翻译、文档卫生与树形几何。它们不重跑
+这 155 个用例管的是**前端**：适配层接线、打包、翻译、文档卫生与树形几何。它们不重跑
 任何对照引擎 golden 文件或验证门的比对（那些在引擎仓库里）。CI 从引擎的开发分支安装
 引擎，所以弄坏适配层的引擎提交会在这里失败，而不是等到发版之后。
 

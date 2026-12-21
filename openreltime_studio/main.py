@@ -6,7 +6,7 @@
 运行（开发态）::
 
     # 引擎尚未发布到包索引，先装 Release 的 wheel
-    python -m pip install "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.0/openreltime-0.1.0-py3-none-any.whl"
+    python -m pip install "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.1/openreltime-0.1.1-py3-none-any.whl"
     python -m pip install -e ".[dev]"           # 引擎已就位，依赖可直接解析
     openreltime-studio                          # 或 python -m openreltime_studio
 

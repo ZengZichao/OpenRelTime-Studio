@@ -19,7 +19,7 @@ python -m pip install --upgrade pip
 # https://github.com/ZengZichao/OpenRelTime/releases for the current tag.
 # CI does not use this line: it installs the engine's `main` branch (see below),
 # so pinning the tag here only makes your local pair reproducible.
-python -m pip install "openreltime[plot] @ git+https://github.com/ZengZichao/OpenRelTime.git@v0.1.0"
+python -m pip install "openreltime[plot] @ git+https://github.com/ZengZichao/OpenRelTime.git@v0.1.1"
 python -m pip install -e ".[dev]"
 ```
 
@@ -33,7 +33,7 @@ Studio is a PySide6 desktop app. The tests run headless: on Linux install
 a frozen release tag.** `.github/workflows/ci.yml` sets `ENGINE_REF: main` and
 installs `openreltime[plot] @ git+https://github.com/ZengZichao/OpenRelTime.git@main`.
 That is deliberate: every number in the interface comes out of the engine, so the
-144 Studio tests are the front end's early warning that an engine commit broke the
+155 Studio tests are the front end's early warning that an engine commit broke the
 adapter — and with a tag pin that warning could only ever arrive after the engine
 had already been released. Expect a red Studio build on an engine commit that
 legitimately changes the public API; fix the adapter in the same window, and say so
@@ -44,17 +44,16 @@ bundle must embed one specific, archivable engine version, so bump it by hand at
 release time (checklist below).
 
 The test matrix is `ubuntu-latest` × Python 3.10–3.13, `macos-latest` × 3.10–3.13
-and `windows-latest` × 3.13. The Windows row exists because the manuscript says
-Windows execution has not been automatically tested: the engine and Studio are pure
-Python, PySide6 publishes Windows wheels, no step uses a command interpreter, and
-every path is built with `pathlib`. It has **not been executed yet** — nothing here
-can run a Windows job — so the next push is the verification. Two things it must
-confirm: that Qt's `offscreen` platform plugin loads from the Windows wheel (that is
-what lets the 46 `requires_qt` tests run headless), and that the locale default is
-not used to read or write any packaged text; production code and tests name
+and `windows-latest` × 3.13, all required to be green. The Windows row runs the
+same headless suite with `QT_QPA_PLATFORM=offscreen`: the engine and Studio are
+pure Python, PySide6 publishes Windows wheels and every path is built with
+`pathlib`. It confirms two platform-specific things: that Qt's `offscreen`
+platform plugin loads from the Windows wheel (that is what lets the 53
+`requires_qt` tests run headless), and that the locale default is not used to
+read or write any packaged text — production code and tests name
 `encoding="utf-8"` explicitly, which is why a new file write must too.
 
-These 144 tests gate the front end — adapter wiring, packaging, localisation,
+These 155 tests gate the front end — adapter wiring, packaging, localisation,
 documentation hygiene and tree-layout geometry. They re-run no reference comparison
 against the R3F golden files or the engine's validation gates, which live in the
 engine repository, so a green Studio build is not evidence about the dating method.
@@ -129,10 +128,9 @@ the measured counts):
 6. Spot-check the attached assets, and confirm the wheel passes
    `openreltime-studio --self-check` in a clean venv.
 7. When Zenodo mints the version record for that tag, update `CITATION.cff`: set
-   `doi` to the **new version record's** DOI (it currently carries the
-   version-agnostic concept DOI, because 0.1.1 has no version record yet) and set
-   `date-released` to that record's publication date. Neither DOI is created from
-   here; the record appears once the release exists.
+   `doi` to the **new version record's** DOI (it currently carries the v0.1.2
+   version record DOI) and set `date-released` to that record's publication date.
+   Neither DOI is created from here; the record appears once the release exists.
 
 ## 简体中文
 
@@ -164,19 +162,18 @@ the measured counts):
 
 **CI 跑的是什么、对着哪个引擎**：Studio 的 CI 对着引擎的**开发分支**跑，不是对着
 冻结的发布标签——`ci.yml` 里 `ENGINE_REF: main`，装的是引擎仓库的 `main`。这是故意的：
-界面上每个数都出自引擎，144 个 Studio 用例就是前端唯一的早期预警，提醒某个引擎提交
+界面上每个数都出自引擎，155 个 Studio 用例就是前端唯一的早期预警，提醒某个引擎提交
 弄坏了适配层；钉住标签的话，这个预警只可能在引擎已经发版之后才响。若引擎确实改了
 公共 API，Studio 构建变红是预期结果，请在同一个时间窗内修好适配层，并在引擎的
 changelog 里写明。`release.yml` 仍固定标签：对外发布的 bundle 必须内嵌一个确定的、
 可存档的引擎版本，发版时手工同步（见下面的清单）。测试矩阵是 `ubuntu-latest` ×
-Python 3.10–3.13、`macos-latest` × 3.10–3.13 与 `windows-latest` × 3.13。加
-Windows 那一行，是因为手稿写着 Windows 上的执行未经自动化测试：引擎与 Studio 都是
-纯 Python，PySide6 发布 Windows 轮子，没有任何步骤走命令解释器，路径一律由
-`pathlib` 组装。该行**尚未真正跑过**（本机无法运行 Windows 作业），下一次 push
-就是验证。它要确认两件事：Qt 的 `offscreen` 平台插件能从 Windows 轮子里加载（那 46
-个 `requires_qt` 用例靠它才能无头运行），以及打包文本不会用系统区域默认编码读写
+Python 3.10–3.13、`macos-latest` × 3.10–3.13 与 `windows-latest` × 3.13，三个平台
+都必须全绿。Windows 行以 `QT_QPA_PLATFORM=offscreen` 跑同一套无头测试：引擎与
+Studio 都是纯 Python，PySide6 发布 Windows 轮子，路径一律由 `pathlib` 组装。它要
+确认两件平台相关的事：Qt 的 `offscreen` 平台插件能从 Windows 轮子里加载（那 53 个
+`requires_qt` 用例靠它才能无头运行），以及打包文本不会用系统区域默认编码读写
 ——生产代码与测试都显式写 `encoding="utf-8"`，新增的文件写入也必须这样。
-这 144 个用例管的是前端：适配层接线、打包、翻译、文档卫生与树形几何。它们不重跑
+这 155 个用例管的是前端：适配层接线、打包、翻译、文档卫生与树形几何。它们不重跑
 任何对照 R3F golden 文件或引擎验证门的比对（那些在引擎仓库里），因此 Studio 构建全绿
 **不是**关于测年方法本身的证据。
 
@@ -192,6 +189,6 @@ Windows 那一行，是因为手稿写着 Windows 上的执行未经自动化测
 在 `main` 上打 `vX.Y.Z` 并推送 tag，release 工作流会自动构建 sdist/wheel 与 macOS
 `.app` 包并挂到同名 Release；最后在干净虚拟环境里抽查资产并通过
 `openreltime-studio --self-check`。等 Zenodo 为该标签生成了版本记录，再更新
-`CITATION.cff`：把 `doi` 换成**新版本记录**的 DOI（现在写的是与版本无关的 concept
-DOI，因为 0.1.1 还没有版本记录），并把 `date-released` 对齐该记录的发布日期；两边
+`CITATION.cff`：把 `doi` 换成**新版本记录**的 DOI（现在写的是 v0.1.2 的版本记录
+DOI），并把 `date-released` 对齐该记录的发布日期；两边
 的 DOI 都不是从本地生成的，记录要等 Release 真的存在才会出现。

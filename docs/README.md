@@ -4,12 +4,16 @@ Every document exists in **both** languages. Inside `docs/`, the English file is
 canonical and its Chinese counterpart carries the `-zh` suffix; each file links
 to its counterpart at the top. The project root is paired the same way:
 `README.md` / `README-zh.md`, `CHANGELOG.md` / `CHANGELOG-zh.md` and
-`THIRD-PARTY-NOTICES.md` / `THIRD-PARTY-NOTICES-zh.md`.
+`THIRD-PARTY-NOTICES.md` / `THIRD-PARTY-NOTICES-zh.md`. `CONTRIBUTING.md` and
+`SECURITY.md` hold both languages in a single file: the English text comes first
+and the Chinese translation follows under a `## 简体中文` heading.
 
 每一篇文档都有**中、英两个版本**。`docs/` 内以英文文件为准，中文版以 `-zh`
 结尾，每篇开头都有一条指向另一语言版本的链接。项目根目录同样成对：
 `README.md` / `README-zh.md`、`CHANGELOG.md` / `CHANGELOG-zh.md` 以及
-`THIRD-PARTY-NOTICES.md` / `THIRD-PARTY-NOTICES-zh.md`。
+`THIRD-PARTY-NOTICES.md` / `THIRD-PARTY-NOTICES-zh.md`。`CONTRIBUTING.md` 与
+`SECURITY.md` 则在单个文件内同时承载两种语言：英文在前，中文译文放在
+`## 简体中文` 标题下。
 
 ## Manual / 使用手册
 
@@ -37,8 +41,10 @@ linked because this index sits inside `docs/`.
 | | English | 中文 | Content / 内容 |
 | --- | --- | --- | --- |
 | Front page | `README.md` | `README-zh.md` | What the application does, the feature table, the language × theme gallery, installation, the built-in example, and the relationship to the engine 软件功能、特性表、语言 × 主题界面预览、安装方式、内置示例，以及与引擎的关系 |
-| Release history | `CHANGELOG.md` | `CHANGELOG-zh.md` | The 0.1.0 release and the 0.1.1 working tree, described by what the application does today 0.1.0 版本与 0.1.1 工作树：按软件当前能力逐条说明 |
+| Release history | `CHANGELOG.md` | `CHANGELOG-zh.md` | The 0.1.0–0.1.2 releases, described by what the application does today 0.1.0–0.1.2 各版本：按软件当前能力逐条说明 |
 | Third-party notices | `THIRD-PARTY-NOTICES.md` | `THIRD-PARTY-NOTICES-zh.md` | The licences of the libraries Studio links against, the icon, the fonts and the trademarks Studio 所链接第三方库的许可、图标、字体与商标声明 |
+| Contributing guide | `CONTRIBUTING.md` | 同一文件内 | Local setup, the checks every change must pass, test-suite rules and the release checklist 本地开发环境、每次改动必须通过的检查、测试套件规则与发版清单 |
+| Security policy | `SECURITY.md` | 同一文件内 | Supported versions, private vulnerability reporting and scope 支持版本、私密漏洞报告与范围 |
 
 ## Screenshots / 界面截图
 
@@ -69,7 +75,7 @@ root-orientation views, the bundled example, and the application icon source.
 | --- | --- |
 | Researcher running a dating analysis 做定年分析的研究者 | User guide §2–§7（安装、界面、操作流程、导出） |
 | Reviewer or collaborator checking a figure 复核结果或图表 | User guide §7.4（等效 CLI 与可复现性）+ engine methods documentation 引擎方法文档 |
-| Contributor working on the interface 参与界面开发的贡献者 | User guide §10（测试套件、翻译门禁、新增文案）+ [testing.md](testing.md) / [testing-zh.md](testing-zh.md)（逐个文件的用例数与门控） |
+| Contributor working on the interface 参与界面开发的贡献者 | User guide §10（测试套件、翻译门禁、新增文案）+ [testing.md](testing.md) / [testing-zh.md](testing-zh.md)（逐个文件的用例数与门控）+ `CONTRIBUTING.md`（必过检查与发版流程） |
 | Packager 需要出独立安装包的人 | User guide §2.5 and §10.7 |
 
 ## Not in this folder / 不在本目录的内容
@@ -100,3 +106,9 @@ Also in this repository / 本仓库其他文档：
 * `THIRD-PARTY-NOTICES.md` / `THIRD-PARTY-NOTICES-zh.md`, `CITATION.cff`,
   `LICENSE` — provenance, citation and licence (GPL-3.0-or-later)
   来源声明、引用信息与许可。
+* `CONTRIBUTING.md` — local setup, required checks, test-suite rules and the
+  release checklist (English + 简体中文 in one file)
+  本地开发环境、必过检查、测试规则与发版清单（单文件双语）
+* `SECURITY.md` — supported versions and private vulnerability reporting
+  (English + 简体中文 in one file)
+  支持版本与私密漏洞报告（单文件双语）

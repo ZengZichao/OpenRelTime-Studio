@@ -1,10 +1,19 @@
 # 版本记录
 
-**语言：中文** · [English](CHANGELOG.md)
+**语言：简体中文** · [English](CHANGELOG.md)
 
 **OpenRelTime Studio** 的所有重要变更都记录在此。格式遵循
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，版本号遵循
 [语义化版本 Semantic Versioning](https://semver.org/spec/v2.0.0.html)。
+
+## 未发布
+
+### 变更
+
+- 文档规范化：安装说明改为指向当前发布资产（Studio v0.1.2、引擎 v0.1.1）；
+  平台说明、贡献指南、安全策略与用户手册的开发者须知更新为实测的 155 个用例
+  和已跑通的 Windows CI 行；文档索引补齐根目录全部文档；两份 README 的徽章行、
+  平台行与文档链接保持一致；sdist 现在包含 `CONTRIBUTING.md` 与 `SECURITY.md`。
 
 ## 0.1.2 — 2026-10-25
 

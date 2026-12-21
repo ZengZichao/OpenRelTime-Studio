@@ -25,6 +25,7 @@ what the command line runs.
 | Appearance | Light / Dark, switched live from **View ▸ Theme** |
 | Icon | Hand-drawn vector SVG (full + small-size variant) |
 | Built-in example | **File ▸ Open Bundled Example…** (`Ctrl+I`) — a 24-taxon tree plus demo calibrations, no data needed |
+| Platforms | macOS 11+ (prebuilt Apple-silicon bundle) · Windows · Linux from the Python ≥ 3.10 wheel — see the [user guide](docs/usage-en.md) §2.3 |
 | License | GPL-3.0-or-later |
 | Python | ≥ 3.10 |
 
@@ -45,7 +46,7 @@ from the files attached to the release. On macOS the app bundle needs no Python
 at all — download it, unzip, drag `OpenRelTimeStudio.app` to *Applications*:
 
 ```text
-https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.0/OpenRelTimeStudio-v0.1.0-macOS-arm64.zip
+https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.2/OpenRelTimeStudio-v0.1.2-macOS-arm64.zip
 ```
 
 Everywhere else, install both wheels in one command. The engine is named with
@@ -54,16 +55,16 @@ is what brings in matplotlib; PySide6 comes with Studio:
 
 ```bash
 pip install \
-  "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.0/openreltime-0.1.0-py3-none-any.whl" \
-  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.0/openreltime_studio-0.1.0-py3-none-any.whl"
+  "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.1/openreltime-0.1.1-py3-none-any.whl" \
+  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.2/openreltime_studio-0.1.2-py3-none-any.whl"
 ```
 
-> **Distribution.** Those two URLs pin **v0.1.0** — replace the version in both
-> together to move to a newer release, since analysis behaviour belongs to the
-> engine. In a conda or micromamba environment, activate the target environment
-> first and prefer `python -m pip`. An index release will be announced here when
-> it happens; until then, or to work offline, install from source (see
-> *Development* below).
+> **Distribution.** Those URLs pin the engine at **v0.1.1** and Studio at
+> **v0.1.2** — bump the two together when you move to a newer release, since
+> analysis behaviour belongs to the engine. In a conda or micromamba environment,
+> activate the target environment first and prefer `python -m pip`. An index
+> release will be announced here when it happens; until then, or to work
+> offline, install from source (see *Development* below).
 
 ## Run
 
@@ -122,7 +123,7 @@ A prebuilt Apple Silicon bundle is attached to every release (*Install* above).
 To build one yourself from this checkout:
 
 ```bash
-python -m pip install "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.0/openreltime-0.1.0-py3-none-any.whl"
+python -m pip install "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.1/openreltime-0.1.1-py3-none-any.whl"
 python -m pip install -e .
 python -m pip install pyinstaller
 pyinstaller openreltime_studio/resources/OpenRelTimeStudio.spec
@@ -134,10 +135,11 @@ committed; the bundle is published as a release attachment.
 
 ## Documentation
 
-* [User guide (English)](docs/usage-en.md)
-* [用户手册（简体中文）](docs/usage-zh.md)
+* [User guide (English)](docs/usage-en.md) · [用户手册（简体中文）](docs/usage-zh.md)
 * [Documentation index](docs/README.md)
+* [Test-suite inventory](docs/testing.md) · [测试套件说明（简体中文）](docs/testing-zh.md)
 * [Changelog (English)](CHANGELOG.md) · [版本记录（简体中文）](CHANGELOG-zh.md)
+* [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md)
 * Engine documentation and methods: <https://github.com/ZengZichao/OpenRelTime/tree/main/docs>
 
 ## Development
@@ -145,22 +147,22 @@ committed; the bundle is published as a release attachment.
 ```bash
 git clone https://github.com/ZengZichao/OpenRelTime-Studio.git
 cd OpenRelTime-Studio
-python -m pip install "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.0/openreltime-0.1.0-py3-none-any.whl"
+python -m pip install "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.1/openreltime-0.1.1-py3-none-any.whl"
 python -m pip install -e ".[dev]"
 
 QT_QPA_PLATFORM=offscreen python -m pytest      # headless GUI + adapter suite
 python tools/check_i18n.py                      # bilingual catalog / theme-token gate
 ```
 
-The suite is **144 tests in seven files**, and only 19 of them are adapter
+The suite is **155 tests in eight files**, and only 19 of them are adapter
 tests; the rest check packaging and bundled resources, documentation hygiene,
-the bilingual catalogues, the logic behind the interface, tree-layout geometry
-and the live interface itself. [docs/testing.md](docs/testing.md) gives the
-file-by-file inventory, the markers that gate each test on the Qt binding and on
-the engine, and the counts measured on machines with and without them
-([简体中文](docs/testing-zh.md)).
+the bilingual catalogues, the logic behind the interface, tree-layout geometry,
+interface-layout contracts and the live interface itself.
+[docs/testing.md](docs/testing.md) gives the file-by-file inventory, the markers
+that gate each test on the Qt binding and on the engine, and the counts measured
+on machines with and without them ([简体中文](docs/testing-zh.md)).
 
-Those 144 tests gate the **front end** — adapter wiring, packaging, localisation,
+Those 155 tests gate the **front end** — adapter wiring, packaging, localisation,
 documentation hygiene and tree-layout geometry. They re-run no comparison against
 the engine's golden files or validation gates, which live in the engine repository.
 CI installs the engine from its development branch, so an engine commit that breaks

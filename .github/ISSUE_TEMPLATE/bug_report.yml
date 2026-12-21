@@ -34,6 +34,7 @@ body:
       label: How did you install Studio? / 安装方式
       options:
         - macOS .app bundle from a Release / Release 里的 macOS 应用包
+        - pip install from a Release wheel / 用 Release 的 wheel 安装
         - pip install from source / 源码 pip 安装
         - other / 其他
     validations:
@@ -53,7 +54,7 @@ body:
     id: version
     attributes:
       label: Studio & engine version / 版本
-      description: e.g. Studio v0.1.0, openreltime v0.1.0 / 例如 Studio v0.1.0、openreltime v0.1.0
+      description: e.g. Studio v0.1.2, openreltime v0.1.1 / 例如 Studio v0.1.2、openreltime v0.1.1
     validations:
       required: true
   - type: textarea

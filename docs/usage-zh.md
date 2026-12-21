@@ -1,12 +1,12 @@
 # OpenRelTime Studio 用户手册
 
-**语言：中文** · [English](usage-en.md)
+**语言：简体中文** · [English](usage-en.md)
 
-版本 0.1.1 · 环境：Python ≥ 3.10 · 许可：GPL-3.0-or-later
+版本 0.1.2 · 环境：Python ≥ 3.10 · 许可：GPL-3.0-or-later
 
-本手册描述的是 **0.1.1** 工作树。已打标签、已发布并已存档的构建仍然只有
-**v0.1.0**，所以下文每一个下载链接与被固定的 wheel URL 都写的是 `v0.1.0`；
-那不是过期的版本号，而是当前真实存在的发布资产。
+本手册对应当前发布的 **0.1.2** 版。下文下载链接与固定的 wheel URL 均指向对应的
+发布资产：Studio **v0.1.2**，引擎 `openreltime` **v0.1.1**（0.1.2 应用包内嵌的
+就是这一版引擎）。
 
 本手册覆盖安装、启动、窗口布局、语言与主题切换、完整分析流程、结果与导出
 行为、引擎警告与取消、故障排查，以及开发者说明。英文对应版本为
@@ -88,7 +88,7 @@ Studio 与引擎目前都未发布到包索引，因此有两条安装路径：m
 或者两个 wheel。
 
 **macOS，无需 Python。** 下载并解压
-[`OpenRelTimeStudio-v0.1.0-macOS-arm64.zip`](https://github.com/ZengZichao/OpenRelTime-Studio/releases/tag/v0.1.0)，
+[`OpenRelTimeStudio-v0.1.2-macOS-arm64.zip`](https://github.com/ZengZichao/OpenRelTime-Studio/releases/tag/v0.1.2)，
 把 `OpenRelTimeStudio.app` 拖进「应用程序」即可。该包只做了本机 ad-hoc 签名、
 未经 Apple 公证，所以首次启动可能需要右键 →「打开」来越过 Gatekeeper。
 
@@ -97,8 +97,8 @@ Studio 与引擎目前都未发布到包索引，因此有两条安装路径：m
 
 ```bash
 pip install \
-  "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.0/openreltime-0.1.0-py3-none-any.whl" \
-  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.0/openreltime_studio-0.1.0-py3-none-any.whl"
+  "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.1/openreltime-0.1.1-py3-none-any.whl" \
+  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.2/openreltime_studio-0.1.2-py3-none-any.whl"
 ```
 
 发行包名为 `OpenRelTime-Studio`，导入名为 `openreltime_studio`。两个运行时依赖：
@@ -114,11 +114,11 @@ pip install \
 ```bash
 micromamba activate <你的环境>       # 或：conda activate <你的环境>
 python -m pip install \
-  "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.0/openreltime-0.1.0-py3-none-any.whl" \
-  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.0/openreltime_studio-0.1.0-py3-none-any.whl"
+  "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.1/openreltime-0.1.1-py3-none-any.whl" \
+  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.2/openreltime_studio-0.1.2-py3-none-any.whl"
 ```
 
-`dev` extras（pytest、pytest-cov、ruff、mypy）不增加任何分析能力，只能从源码
+`dev` extras（pytest、pytest-cov、ruff、mypy、defusedxml）不增加任何分析能力，只能从源码
 检出获得，见 §2.4。
 
 检查装好了什么：
@@ -127,22 +127,22 @@ python -m pip install \
 python -c "import openreltime, openreltime_studio; print(openreltime.__version__)"
 ```
 
-> **分发方式。** 上面两个 wheel 的 URL 固定在 **v0.1.0**；升级时请两处一起改，
-> 因为分析行为属于引擎。发布到包索引后会在此处公告。无论走哪条路径，依赖声明都
-> 一样：Studio 需要的是 `openreltime` 这个**发行版**，而不是引擎源码树的副本
-> 或路径。
+> **分发方式。** 上面两个 wheel 的 URL 各自固定在明确版本：引擎 **v0.1.1**、
+> Studio **v0.1.2**；升级时请一起更新，因为分析行为属于引擎。发布到包索引后会
+> 在此处公告。无论走哪条路径，依赖声明都一样：Studio 需要的是 `openreltime`
+> 这个**发行版**，而不是引擎源码树的副本或路径。
 
 ### 2.2 锁定引擎版本
 
 分析行为由引擎决定，因此需要长期复现的课题应当记录用的是哪个引擎。Release 的
-URL 已经替你锁好了：上面两种安装方式都显式写明了 `v0.1.0`，重复执行就得到同一
+URL 已经替你锁好了：上面两种安装方式都显式把引擎写在 `v0.1.1`，重复执行就得到同一
 组合。
 
 要只升级引擎而不动 Studio，就把同一个参数指向新版本的 Release：
 
 ```bash
 python -m pip install --upgrade \
-  "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.0/openreltime-0.1.0-py3-none-any.whl"
+  "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.1/openreltime-0.1.1-py3-none-any.whl"
 ```
 
 请把两个版本号与结果放在一起记录；`docs/usage-zh.md` §7 说明了每次运行写出的
@@ -159,15 +159,14 @@ python -m pip install --upgrade \
 | 开发状态 | `Development Status :: 4 - Beta` |
 | 许可 | `GPL-3.0-or-later` |
 
-**已声明的桌面目标平台是 macOS 与 Windows。** 项目未声明任何 Linux 平台
-classifier，因此 Linux 不属于对外声明的目标——尽管 CI 工作流确实在
-`ubuntu-latest` 与 `macos-latest` 上、覆盖 Python 3.10–3.13 无头运行测试套件，
-并在 `windows-latest` 上覆盖 Python 3.13，而且画布的字体回退链里包含一个 Linux
-中文字体。`windows-latest` 这一行是新加的、尚未真正跑过：它要在下一次 push 上验证，
-需要确认的两件事是 Qt 的 `offscreen` 平台插件能从 Windows 轮子里加载，以及那 46 个
-`requires_qt` 用例在无头环境下真的过得了。Studio 自身不含编译扩展代码，
-以纯 Python 轮子安装；一次安装的下载体量主要来自它拉取的 PySide6 轮子，而不是
-Studio 本身。
+**已声明的桌面目标平台是 macOS 与 Windows。** Studio 自身不含编译扩展代码，
+以纯 Python 轮子安装（`py3-none-any`），因此同一个轮子也能装在 Linux 上；
+项目未声明 Linux 平台 classifier，预构建的 `.app` 应用包也只面向 Apple
+silicon macOS。CI 工作流覆盖三个平台：`ubuntu-latest` 与 `macos-latest` 上用
+Python 3.10–3.13、`windows-latest` 上用 Python 3.13 无头运行测试套件（包括 Qt
+的 `offscreen` 平台插件与 53 个 `requires_qt` 用例）。Linux 上的无头运行需要
+系统库 `libegl1`、`libgl1`、`libxkbcommon0`；画布的 CJK 字体回退链同样包含一个
+Linux 字体。一次安装的下载体量主要来自它拉取的 PySide6 轮子，而不是 Studio 本身。
 
 ### 2.3.1 校验打包结果
 
@@ -186,7 +185,7 @@ openreltime-studio --self-check
 ```bash
 git clone https://github.com/ZengZichao/OpenRelTime-Studio.git
 cd OpenRelTime-Studio
-python -m pip install "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.0/openreltime-0.1.0-py3-none-any.whl"
+python -m pip install "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.1/openreltime-0.1.1-py3-none-any.whl"
 python -m pip install -e ".[dev]"
 ```
 
@@ -505,7 +504,6 @@ python openreltime_studio/resources/make_icon.py
   在底轴（旋转 90°），「根在下」放在顶轴。
 
 尖的顺序永远与节点表一致：水平朝向时第一个尖在最上方，竖直朝向时第一个尖在最左方。
-
 
 ## 6. 分步操作流程
 
@@ -1075,9 +1073,10 @@ cd OpenRelTime-Studio
 接着照 §2.4 安装引擎与可编辑检出：`-e ".[dev]"` 要先把 `openreltime` 这个
 发行版解析出来，所以引擎得先装上。
 
-`[dev]` 装上 pytest、pytest-cov、ruff 与 mypy。工具配置都写在 `pyproject.toml`
-里：`testpaths = ["openreltime_studio/tests"]` 且 `addopts = "-q"`；ruff 行宽 88、
-目标版本 py310；mypy 按 Python 3.10 并忽略缺失导入。
+`[dev]` 装上 pytest、pytest-cov、ruff、mypy 与 defusedxml。工具配置都写在
+`pyproject.toml` 里：`testpaths = ["openreltime_studio/tests"]` 且
+`addopts = "-q"`；ruff 行宽 88、目标版本 py310；mypy 跟随运行它的解释器并忽略
+缺失导入。
 
 ### 10.3 无头运行测试套件
 
@@ -1090,9 +1089,9 @@ QT_QPA_PLATFORM=offscreen python -m pytest
 
 * **仓库根**的 `conftest.py` 不做任何门控：它只在任何东西导入 Qt 之前导出
   `QT_QPA_PLATFORM=offscreen`。收集测试不再取决于可选的 GUI 绑定——旧实现用
-  `collect_ignore_glob` 守门，结果是没装 PySide6 的机器上 144 个测试整体消失，
+  `collect_ignore_glob` 守门，结果是没装 PySide6 的机器上 155 个测试整体消失，
   连其中 26 个完全不碰 Qt 的也一起没了。但收集**确实**取决于引擎：只要
-  `openreltime` 能被导入就收集满 144 个，导不出来时收集到 55 个用例加 3 条
+  `openreltime` 能被导入就收集满 155 个，导不出来时收集到 55 个用例加 4 条
   显式的模块级跳过。
 * **包内**的 `openreltime_studio/tests/conftest.py` 承载 GUI 夹具，因此测试随发行版
   一起发布，可以针对已安装的副本运行
@@ -1105,10 +1104,10 @@ QT_QPA_PLATFORM=offscreen python -m pytest
   `addopts` 里带 `--strict-markers`，门控标记写错字会直接让本轮运行失败，而不是
   被忽略。
 * 引擎已装、但 Qt 用不了（没有窗口会话，或同一进程里加载了两套 Qt 构建）时，
-  仍然能跑的是 144 个里的 98 个——双语目录与文档卫生两套全部、适配层全套、内置
-  示例与图标的打包检查、以及逻辑级回归；那 46 个 `requires_qt` 用例逐个跳过。
-  绑定真的没装时同样是这 98 个；PySide6 与引擎都没有时仍有 26 个能跑。各环境的
-  实测条数见 [testing-zh.md](testing-zh.md) §5。
+  仍然能跑的是 155 个里的 102 个——双语目录与文档卫生两套全部、适配层全套、内置
+  示例与图标的打包检查、以及逻辑级回归；那 53 个 `requires_qt` 用例逐个跳过。
+  PySide6 与引擎都没有时仍有 26 个能跑。各环境的实测条数见
+  [testing-zh.md](testing-zh.md) §5。
 * 测试模块：`test_adapter.py`（适配层 / CLI / 导出辅助函数）、
   `test_i18n_catalogs.py`（目录与令牌的静态规则）、
   `test_regressions_studio.py`（回归测试）、

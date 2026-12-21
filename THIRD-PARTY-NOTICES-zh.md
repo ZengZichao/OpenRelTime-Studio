@@ -1,6 +1,6 @@
 # 第三方声明
 
-**语言：中文** · [English](THIRD-PARTY-NOTICES.md)
+**语言：简体中文** · [English](THIRD-PARTY-NOTICES.md)
 
 OpenRelTime Studio 以 GPL-3.0-or-later 发布，但它链接了采用其他许可的库。
 这些库的条款在此概述；具有权威效力的条款原文随各自的发行版一同分发。

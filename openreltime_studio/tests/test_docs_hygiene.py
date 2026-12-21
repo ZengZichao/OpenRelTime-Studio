@@ -41,13 +41,23 @@ ENGINE_URL = "github.com/ZengZichao/OpenRelTime"
 #: Neither distribution is on a package index yet, so the README must install
 #: both wheels from the release instead of naming an index.  These are the two
 #: URLs it has to carry; a typo in either is an install failure for every user.
+#: The Studio URL follows the version declared in pyproject.toml, so a release
+#: bump cannot leave the README pointing at an older wheel.  The engine URL is
+#: the release pinned by the packaged bundle (keep in sync with ENGINE_REF in
+#: release.yml whenever the engine publishes a new tag).
+_pyproject = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+_version_match = re.search(
+    r'^version\s*=\s*"([^"]+)"', _pyproject, flags=re.MULTILINE
+)
+assert _version_match is not None, "pyproject.toml must declare a version"
+STUDIO_VERSION = _version_match.group(1)
 ENGINE_WHEEL = (
     "github.com/ZengZichao/OpenRelTime/releases/download/"
-    "v0.1.0/openreltime-0.1.0-py3-none-any.whl"
+    "v0.1.1/openreltime-0.1.1-py3-none-any.whl"
 )
 STUDIO_WHEEL = (
     "github.com/ZengZichao/OpenRelTime-Studio/releases/download/"
-    "v0.1.0/openreltime_studio-0.1.0-py3-none-any.whl"
+    f"v{STUDIO_VERSION}/openreltime_studio-{STUDIO_VERSION}-py3-none-any.whl"
 )
 
 #: Revision-provenance markers: a ticket id, a review round, or a submission

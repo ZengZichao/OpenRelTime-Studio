@@ -101,15 +101,15 @@ above when there is no Qt to create it from.
 ## 3. Running
 
 ```bash
-python -m pip install -e ".[dev]"                 # pytest, ruff, mypy, coverage
-python -m pip install "openreltime[plot] @ git+https://github.com/ZengZichao/OpenRelTime.git@v0.1.0"
+python -m pip install -e ".[dev]"                 # pytest, ruff, mypy, coverage, defusedxml
+python -m pip install "openreltime[plot] @ git+https://github.com/ZengZichao/OpenRelTime.git@v0.1.1"
 QT_QPA_PLATFORM=offscreen python -m pytest -q     # everything
 python -m pytest -q -rs                           # ...and why each skip happened
 python -m pytest -q -m "not requires_qt"          # only tests that do not need the GUI binding
 python -m pytest --pyargs openreltime_studio.tests   # against an installed copy
 ```
 
-`-m "not requires_qt"` deselects by marker. Note that the three module-level
+`-m "not requires_qt"` deselects by marker. Note that the four module-level
 files above are then still imported, so they need the engine; on a machine
 without it, use `-m "not requires_qt and not requires_engine"` or name the two
 catalogue/documentation files directly.

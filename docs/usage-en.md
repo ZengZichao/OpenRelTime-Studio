@@ -2,12 +2,11 @@
 
 **Language: English** · [简体中文](usage-zh.md)
 
-Version 0.1.1 · Requires Python ≥ 3.10 · Licence GPL-3.0-or-later
+Version 0.1.2 · Requires Python ≥ 3.10 · Licence GPL-3.0-or-later
 
-This manual describes the **0.1.1** working tree. The only tagged, released and
-archived build is still **v0.1.0**, so every download link and pinned wheel URL
-below names `v0.1.0`; that is not a stale version string, it is the asset that
-actually exists.
+This manual describes **0.1.2**, the current release. The download links and
+pinned wheel URLs below name the matching release assets: Studio **v0.1.2** and
+engine `openreltime` **v0.1.1** (the engine version the 0.1.2 bundle embeds).
 
 This guide covers installation, launching, the window layout, language and
 theme switching, the full analysis workflow, the results and export behaviour,
@@ -97,7 +96,7 @@ Neither Studio nor the engine is published to a package index yet, so there are
 two ways in: the frozen macOS bundle, or the two wheels.
 
 **macOS, no Python required.** Download and unzip
-[`OpenRelTimeStudio-v0.1.0-macOS-arm64.zip`](https://github.com/ZengZichao/OpenRelTime-Studio/releases/tag/v0.1.0),
+[`OpenRelTimeStudio-v0.1.2-macOS-arm64.zip`](https://github.com/ZengZichao/OpenRelTime-Studio/releases/tag/v0.1.2),
 then drag `OpenRelTimeStudio.app` into **Applications**. The bundle is ad-hoc
 signed and not notarised, so the first launch may need right-click → **Open** to
 get past Gatekeeper.
@@ -108,8 +107,8 @@ usual:
 
 ```bash
 pip install \
-  "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.0/openreltime-0.1.0-py3-none-any.whl" \
-  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.0/openreltime_studio-0.1.0-py3-none-any.whl"
+  "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.1/openreltime-0.1.1-py3-none-any.whl" \
+  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.2/openreltime_studio-0.1.2-py3-none-any.whl"
 ```
 
 The package name is `OpenRelTime-Studio` and the importable module is
@@ -126,12 +125,12 @@ prefer `python -m pip` so the packages land in that environment:
 ```bash
 micromamba activate <your-env>       # or: conda activate <your-env>
 python -m pip install \
-  "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.0/openreltime-0.1.0-py3-none-any.whl" \
-  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.0/openreltime_studio-0.1.0-py3-none-any.whl"
+  "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.1/openreltime-0.1.1-py3-none-any.whl" \
+  "OpenRelTime-Studio @ https://github.com/ZengZichao/OpenRelTime-Studio/releases/download/v0.1.2/openreltime_studio-0.1.2-py3-none-any.whl"
 ```
 
-The `dev` extra (pytest, pytest-cov, ruff, mypy) adds nothing to the analysis
-features, and ships only from a source checkout — see §2.4.
+The `dev` extra (pytest, pytest-cov, ruff, mypy, defusedxml) adds nothing to the
+analysis features, and ships only from a source checkout — see §2.4.
 
 Check what got installed:
 
@@ -139,24 +138,26 @@ Check what got installed:
 python -c "import openreltime, openreltime_studio; print(openreltime.__version__)"
 ```
 
-> **Distribution.** Both wheel URLs pin **v0.1.0**; replace the version in both
-> together, because analysis behaviour belongs to the engine. An index release
-> will be announced here once one exists. Either way the requirement is
-> unchanged: Studio needs the `openreltime` *distribution*, and never a copy of,
-> or a path into, the engine's source tree.
+> **Distribution.** Both wheel URLs pin a version: the engine at **v0.1.1** and
+> Studio at **v0.1.2**; bump the two together when you move to a newer release,
+> because analysis behaviour belongs to the engine. An index release will be
+> announced here once one exists. Either way the requirement is unchanged:
+> Studio needs the `openreltime` *distribution*, and never a copy of, or a path
+> into, the engine's source tree.
 
 ### 2.2 Pinning the engine version
 
 Analysis behaviour is the engine's, so a study that must stay reproducible has
 to record which engine produced it. The release URLs pin it for you: both install
-forms above name `v0.1.0` explicitly, so repeating them rebuilds the same pair.
+forms above name the engine at `v0.1.1` explicitly, so repeating them rebuilds
+the same pair.
 
 To move an existing install to a newer engine, point the same argument at the
 newer release and let pip upgrade in place:
 
 ```bash
 python -m pip install --upgrade \
-  "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.0/openreltime-0.1.0-py3-none-any.whl"
+  "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.1/openreltime-0.1.1-py3-none-any.whl"
 ```
 
 Record the two versions alongside the results; `docs/usage-en.md` §7 describes
@@ -173,17 +174,17 @@ Exactly as declared in `pyproject.toml`:
 | Development status | `Development Status :: 4 - Beta` |
 | Licence | `GPL-3.0-or-later` |
 
-**macOS and Windows are the declared desktop targets.** No Linux platform
-classifier is declared, so Linux is not an advertised target either — although
-the CI workflow does run the test suite headless on `ubuntu-latest` and
-`macos-latest` across Python 3.10–3.13, and on `windows-latest` across Python
-3.13, and the canvas font fallback list covers a Linux CJK font. The
-`windows-latest` row is new and has not been executed yet: it is verified by the
-next push, and the two things it has to confirm are that Qt's `offscreen` platform
-plugin loads from the Windows wheel and that the 46 `requires_qt` tests pass
-headless there. Studio itself contains no compiled extension code and installs as
-a pure-Python wheel; the download time of an install is dominated by the PySide6
-wheel it pulls in, not by Studio.
+**macOS and Windows are the declared desktop targets.** Studio itself contains
+no compiled extension code and installs as a pure-Python wheel
+(`py3-none-any`), so the same wheel installs on Linux as well; no Linux platform
+classifier is declared, and the prebuilt `.app` bundle targets Apple-silicon
+macOS only. The CI workflow exercises all three platforms: it runs the headless
+test suite on `ubuntu-latest` and `macos-latest` across Python 3.10–3.13, and on
+`windows-latest` across Python 3.13 (Qt's `offscreen` platform plugin and the 53
+`requires_qt` tests included). On Linux the headless run needs the system
+libraries `libegl1`, `libgl1` and `libxkbcommon0`; the canvas CJK font fallback
+list covers a Linux font as well. The download time of an install is dominated
+by the PySide6 wheel it pulls in, not by Studio.
 
 ### 2.3.1 Verifying a build
 
@@ -206,7 +207,7 @@ index release exists that means the release wheel:
 ```bash
 git clone https://github.com/ZengZichao/OpenRelTime-Studio.git
 cd OpenRelTime-Studio
-python -m pip install "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.0/openreltime-0.1.0-py3-none-any.whl"
+python -m pip install "openreltime[plot] @ https://github.com/ZengZichao/OpenRelTime/releases/download/v0.1.1/openreltime-0.1.1-py3-none-any.whl"
 python -m pip install -e ".[dev]"
 ```
 
@@ -570,7 +571,6 @@ Two conventions follow the choice automatically:
 
 Tip order always matches the node table: the first tip is at the top in the
 horizontal layouts and at the left in the vertical ones.
-
 
 ## 6. Step-by-step workflow
 
@@ -1214,10 +1214,10 @@ Then install the engine and the editable checkout exactly as in §2.4: the
 checkout needs the `openreltime` *distribution* present before `-e ".[dev]"` can
 resolve it.
 
-`[dev]` adds pytest, pytest-cov, ruff and mypy. Tool settings are declared in
-`pyproject.toml`: `testpaths = ["openreltime_studio/tests"]` with `addopts =
-"-q"`, ruff line length 88 targeting py310, mypy for python 3.10 with missing
-imports ignored.
+`[dev]` adds pytest, pytest-cov, ruff, mypy and defusedxml. Tool settings are
+declared in `pyproject.toml`: `testpaths = ["openreltime_studio/tests"]` with
+`addopts = "-q"`, ruff line length 88 targeting py310, and mypy following the
+running interpreter with missing imports ignored.
 
 ### 10.3 Running the test suite headless
 
@@ -1232,9 +1232,9 @@ Notes on how the suite behaves (from the two `conftest.py` files and
 * The **root** `conftest.py` guards nothing: it only exports
   `QT_QPA_PLATFORM=offscreen` before anything imports Qt. Collection no longer
   depends on the optional GUI binding — the earlier `collect_ignore_glob` guard
-  made all 144 tests vanish on a machine without PySide6, including the 26 that
-  never touch Qt. Collection **does** depend on the engine: all 144 are collected
-  whenever `openreltime` is importable, and 55 tests plus 3 explicit
+  made all 155 tests vanish on a machine without PySide6, including the 26 that
+  never touch Qt. Collection **does** depend on the engine: all 155 are collected
+  whenever `openreltime` is importable, and 55 tests plus 4 explicit
   module-level skips when it is not.
 * The **in-package** `openreltime_studio/tests/conftest.py` carries the GUI
   fixtures so the tests ship with the distribution and can be run against an
@@ -1249,12 +1249,12 @@ Notes on how the suite behaves (from the two `conftest.py` files and
   disappears quietly. `addopts` carries `--strict-markers`, so a mistyped gate
   fails the run rather than being ignored.
 * What still runs when the engine is installed but Qt is unusable (no window
-  session, or two Qt builds in one process): 98 of the 144 tests — the whole
+  session, or two Qt builds in one process): 102 of the 155 tests — the whole
   catalogue and documentation-hygiene suites, the adapter suite, the packaging
   checks on the bundled example and icons, and the logic-level regressions — with
-  the 46 `requires_qt` tests skipping individually. With the binding really
-  absent, the same 98 run; with neither PySide6 nor the engine, 26 still run.
-  See [testing.md](testing.md) §5 for each configuration and its measured counts.
+  the 53 `requires_qt` tests skipping individually. With neither PySide6 nor the
+  engine, 26 tests still run. See [testing.md](testing.md) §5 for each
+  configuration and its measured counts.
 * Test modules: `test_adapter.py` (adapter/CLI/export helpers),
   `test_i18n_catalogs.py` (static catalog and token rules),
   `test_regressions_studio.py` (regression suites),

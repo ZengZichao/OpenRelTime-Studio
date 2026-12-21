@@ -6,6 +6,8 @@ include README-zh.md
 include CHANGELOG.md
 include CHANGELOG-zh.md
 include CITATION.cff
+include CONTRIBUTING.md
+include SECURITY.md
 include THIRD-PARTY-NOTICES.md
 include THIRD-PARTY-NOTICES-zh.md
 include pyproject.toml

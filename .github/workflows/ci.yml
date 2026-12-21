@@ -26,15 +26,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # NOTE ON THE windows-latest ROW: it has not been executed yet.  Nothing in
-  # either repository can run a Windows job locally, so this row is first
-  # verified by the next push.  The code itself is pure Python, PySide6 publishes
+  # The windows-latest row runs alongside ubuntu-latest and macos-latest and is
+  # part of the required matrix.  The code is pure Python, PySide6 publishes
   # Windows wheels, no step shells out through a command interpreter, and every
-  # path is built with `pathlib`; the two things a Windows run actually has to
-  # confirm are that Qt's `offscreen` plugin loads from the wheel and that the
-  # 46 `requires_qt` tests pass headless.  If the row fails for a Windows-only
-  # reason, keep the other two rows and record the failure in docs/testing.md
-  # rather than dropping the row.
+  # path is built with `pathlib`; the Windows run confirms that Qt's `offscreen`
+  # platform plugin loads from the wheel and that the 53 `requires_qt` tests
+  # pass headless there.  If the row fails for a Windows-only reason, keep the
+  # other two rows and record the failure in docs/testing.md rather than
+  # dropping the row.
   test:
     name: Test (${{ matrix.os }} / Python ${{ matrix.python-version }})
     runs-on: ${{ matrix.os }}
@@ -44,13 +43,12 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
         python-version: ["3.10", "3.11", "3.12", "3.13"]
         exclude:
-          # Windows is the one platform this suite had never run on, and both
-          # the engine and Studio are pure Python (PySide6 ships Windows
-          # wheels), so one recent interpreter is enough to catch the
+          # Both the engine and Studio are pure Python (PySide6 ships Windows
+          # wheels), so one recent interpreter is enough to guard the
           # platform-specific failure modes — path handling, the locale encoding
           # used by file writes, and the Qt `offscreen` platform plugin —
-          # without quadrupling the queue time.  Widen the row if the first
-          # Windows runs come back green.
+          # without quadrupling the queue time.  Widen the row if Windows-only
+          # bugs ever slip past it.
           - os: windows-latest
             python-version: "3.10"
           - os: windows-latest
@@ -59,7 +57,7 @@ jobs:
             python-version: "3.12"
     env:
       # Applies to every runner in the matrix, Windows included: it is what lets
-      # the 46 `requires_qt` tests construct widgets with no display server, and
+      # the 53 `requires_qt` tests construct widgets with no display server, and
       # `_availability._qt_usable()` probes the same setting in a subprocess
       # before any test touches it.
       QT_QPA_PLATFORM: offscreen
@@ -108,11 +106,11 @@ jobs:
         run: python tools/check_i18n.py
 
       - name: Test suite (headless GUI)
-        # Both dependencies are installed on this job, so all 144 tests are
-        # collected and the 46 `requires_qt` ones actually run through the
+        # Both dependencies are installed on this job, so all 155 tests are
+        # collected and the 53 `requires_qt` ones actually run through the
         # `offscreen` platform plugin; the only expected skips are the 3 that hand
         # their behaviour to the manual `smoke_gui.py` script.  A run that reports
-        # 98 passed / 46 skipped instead means Qt could not build a QApplication on
+        # 102 passed / 53 skipped instead means Qt could not build a QApplication on
         # this runner — an environment fault, not a suite fault, and one the
         # `gating:` line at the end of the log names explicitly.
         run: python -m pytest -q --cov=openreltime_studio --cov-report=term-missing

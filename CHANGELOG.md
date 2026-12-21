@@ -6,6 +6,18 @@ All notable changes to **OpenRelTime Studio** are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the versioning
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Changed
+
+- Documentation normalisation: install instructions now point at the current
+  release assets (Studio v0.1.2, engine v0.1.1); the platform section, the
+  contributor guide, the security policy and the user guide's developer notes
+  were brought in line with the measured 155-test suite and the completed
+  Windows CI row; the documentation index once again lists every root document;
+  both READMEs share the same badge row, platform row and documentation links;
+  and the sdist now includes `CONTRIBUTING.md` and `SECURITY.md`.
+
 ## 0.1.2 — 2026-10-25
 
 Seven interface fixes from the first round of real use; no engine change, no

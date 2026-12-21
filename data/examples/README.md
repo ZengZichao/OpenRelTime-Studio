@@ -1,5 +1,7 @@
 # Test fixtures / 测试用示例数据
 
+**Language: English** · [简体中文](#简体中文)
+
 ## English
 
 These files exist only to give Studio's own GUI and adapter tests something to
@@ -17,7 +19,7 @@ Studio does not read this directory at run time: every analysis input is chosen
 by the user in the interface. The example the application itself ships and
 loads lives in `openreltime_studio/examples/`.
 
-## 中文
+## 简体中文
 
 这些文件只为 Studio 自己的 GUI / 适配层测试提供输入，内容是引擎发行版
 `openreltime` 随包发布的示例数据的副本，见引擎仓库

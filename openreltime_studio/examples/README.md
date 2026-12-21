@@ -1,6 +1,6 @@
 # Bundled example / 内置示例
 
-**Language:** English · [中文](#中文)
+**Language: English** · [简体中文](#简体中文)
 
 ## English
 
@@ -28,7 +28,7 @@ complete monophyletic group), so they stay valid even if the tree's node
 numbering changes. Running the `bounds` method with them yields a root age of
 roughly 126 Mya.
 
-## 中文
+## 简体中文
 
 这里的两个文件随软件一起发行，是 **文件 ▸ 打开内置示例…**（Ctrl+I）和导入面板上
 **内置示例…** 按钮实际读取的文件——安装版与冻结打包的 `.app` 都从包内取用，
