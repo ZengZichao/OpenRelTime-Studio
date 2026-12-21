@@ -83,6 +83,7 @@ openreltime_studio = [
     "examples/*.md",
     "resources/*.png",
     "resources/*.icns",
+    "resources/*.ico",
     "resources/*.spec",
 ]
 

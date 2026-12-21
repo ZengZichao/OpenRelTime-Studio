@@ -112,7 +112,9 @@ git+https://github.com/ZengZichao/OpenRelTime.git@main`，所以引擎里改动�
 `.github/workflows/release.yml` 则刻意保留标签固定值，因为对外发布的 bundle 必须
 内嵌一个可存档的确定引擎版本。矩阵是 `ubuntu-latest` × 3.10–3.13、
 `macos-latest` × 3.10–3.13 与 `windows-latest` × 3.13，全部设
-`QT_QPA_PLATFORM=offscreen`。
+`QT_QPA_PLATFORM=offscreen`。另有一个 `bundle` 作业（每个操作系统一个 runner）
+构建 PyInstaller 冻结应用包并对其运行 `--self-check`——也就是 `release.yml`
+挂到 tag 上的同一种产物。
 
 有一个 job 刻意在缺两个依赖的环境里跑，这正是检验门控是否诚实的地方：
 `i18n-symmetry` **只**装 `pytest`——不装 PySide6、不装引擎、不装 `dev`

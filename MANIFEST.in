@@ -13,7 +13,7 @@ include THIRD-PARTY-NOTICES-zh.md
 include pyproject.toml
 include conftest.py
 recursive-include openreltime_studio/locales *.json
-recursive-include openreltime_studio/resources *.svg *.png *.icns *.spec
+recursive-include openreltime_studio/resources *.svg *.png *.icns *.ico *.spec
 recursive-include openreltime_studio/examples *.nwk *.tsv *.md
 recursive-include docs *.md *.png *.svg
 recursive-include tools *.py

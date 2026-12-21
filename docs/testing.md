@@ -122,7 +122,9 @@ an engine change that breaks the adapter fails Studio's CI on the day it lands
 rather than after the next engine release. `.github/workflows/release.yml` keeps a
 tag pin on purpose, because a published bundle has to embed one archivable engine.
 The matrix is `ubuntu-latest` × 3.10–3.13, `macos-latest` × 3.10–3.13 and
-`windows-latest` × 3.13, all with `QT_QPA_PLATFORM=offscreen`.
+`windows-latest` × 3.13, all with `QT_QPA_PLATFORM=offscreen`. A separate
+`bundle` job, one runner per OS, builds the frozen PyInstaller bundle and runs
+`--self-check` on it — the same artifact `release.yml` attaches to a tag.
 
 One CI job deliberately runs without either dependency, and that is the check that
 this gating is honest: `i18n-symmetry` installs **only** `pytest` — no PySide6, no
